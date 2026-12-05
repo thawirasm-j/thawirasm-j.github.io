@@ -1,4 +1,5 @@
 /* ===== สรุปชุดวิชา มสธ — สไตล์กลาง ใช้ร่วมทุกหน้า ===== */
+@import url("https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 :root{
   --bg:#f5f3ee; --paper:#ffffff; --ink:#1e2230; --muted:#5d6272; --line:#e3dfd4;
   --brand:#3a2d7c; --brand-2:#5a4bb0; --brand-soft:#eeebf8;
