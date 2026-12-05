@@ -256,6 +256,11 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
   table.t td{border:0;border-bottom:1px solid #f0ede5;padding:6px 10px}
   table.t td:last-child{border-bottom:0}
   table.t td:first-child{background:#f6f3ec}
+  table.t.keep{display:table;font-size:13.5px}
+  table.t.keep tbody{display:table-row-group}
+  table.t.keep tr,table.t.keep tr:first-child{display:table-row;border:0;margin:0;border-radius:0}
+  table.t.keep td,table.t.keep th{display:table-cell;padding:5px 6px;border-bottom:1px solid #f0ede5}
+  table.t.keep td:first-child{background:#f6f3ec}
   table.t td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:700;color:var(--muted)}
 }
 
@@ -282,3 +287,4 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .overview ol.compact{columns:2;column-gap:28px;font-size:15px}
 .overview ol.compact li{break-inside:avoid}
 @media (max-width:900px){.main{padding-bottom:110px}.overview ol.compact{columns:1}}
+

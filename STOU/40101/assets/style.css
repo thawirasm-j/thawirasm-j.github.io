@@ -1,5 +1,4 @@
 /* ===== สรุปชุดวิชา มสธ — สไตล์กลาง ใช้ร่วมทุกหน้า ===== */
-@import url("https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,400;0,600;0,700;1,400&display=swap");
 :root{
   --bg:#f5f3ee; --paper:#ffffff; --ink:#1e2230; --muted:#5d6272; --line:#e3dfd4;
   --brand:#3a2d7c; --brand-2:#5a4bb0; --brand-soft:#eeebf8;
@@ -248,6 +247,8 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 
 @media (max-width:900px){
   .menu-btn{position:fixed;top:auto;bottom:16px;right:16px;margin:0;border-radius:999px;padding:10px 18px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .menu-btn{transition:transform .25s ease,opacity .25s ease}
+  body.menu-hidden:not(.nav-open) .menu-btn{transform:translateY(90px);opacity:0;pointer-events:none}
   .two-col{grid-template-columns:1fr}
 }
 @media (max-width:600px){
@@ -282,3 +283,4 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .overview ol.compact{columns:2;column-gap:28px;font-size:15px}
 .overview ol.compact li{break-inside:avoid}
 @media (max-width:900px){.main{padding-bottom:110px}.overview ol.compact{columns:1}}
+

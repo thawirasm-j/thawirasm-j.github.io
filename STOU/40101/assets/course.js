@@ -18,18 +18,32 @@ const COURSE = {
     },
     {
       "no": 2,
-      "title": "",
-      "parts": []
+      "title": "หลักแนวคิด ทฤษฎี ในทางปรัชญาแห่งกฎหมาย",
+      "author": "รองศาสตราจารย์ ดร.คนึงนิจ ศรีบัวเอี่ยม",
+      "parts": [
+        { id: "2.1", title: "นิติปรัชญาและสำนักความคิดในทางกฎหมาย", file: "02-1.html" },
+        { id: "2.2", title: "การพัฒนาความคิดในทางปรัชญากฎหมาย", file: "02-2.html" }
+      ]
     },
     {
       "no": 3,
-      "title": "",
-      "parts": []
+      "title": "ที่มา ลำดับศักดิ์ และประเภทของกฎหมาย",
+      "author": "รองศาสตราจารย์ ดร.กฤติญดา เกิดลาภผล",
+      "parts": [
+        { id: "3.1", title: "ที่มาและลำดับศักดิ์ของกฎหมาย", file: "03-1.html" },
+        { id: "3.2", title: "การแบ่งประเภทของกฎหมาย", file: "03-2.html" }
+      ]
     },
     {
       "no": 4,
-      "title": "",
-      "parts": []
+      "title": "การร่างกฎหมาย การบัญญัติกฎหมาย การบังคับใช้กฎหมาย และการยกเลิกกฎหมาย",
+      "author": "ศาสตราจารย์ (พิเศษ) ดร.วรรณชัย บุญบำรุง และอาจารย์ธนาวัฒน์ สังข์ทอง",
+      "parts": [
+        { id: "4.1", title: "การร่างกฎหมาย", file: "04-1.html" },
+        { id: "4.2", title: "การบัญญัติกฎหมาย", file: "04-2.html" },
+        { id: "4.3", title: "การบังคับใช้กฎหมาย", file: "04-3.html" },
+        { id: "4.4", title: "การยกเลิกกฎหมาย", file: "04-4.html" }
+      ]
     },
     {
       "no": 5,
@@ -138,6 +152,21 @@ function renderSidebar() {
   const btn = document.querySelector(".menu-btn");
   if (btn) btn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
   side.addEventListener("click", e => { if (e.target.closest("a")) document.body.classList.remove("nav-open"); });
+
+  // mobile: hide the menu button while scrolling down, show it again when scrolling up
+  let lastY = window.scrollY, ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY, dy = y - lastY;
+      if (y < 80) document.body.classList.remove("menu-hidden");
+      else if (dy > 6) document.body.classList.add("menu-hidden");
+      else if (dy < -6) document.body.classList.remove("menu-hidden");
+      if (Math.abs(dy) > 6 || y < 80) lastY = y;
+      ticking = false;
+    });
+  }, { passive: true });
 
   // highlight current section in TOC while scrolling
   const links = [...side.querySelectorAll(".side-toc a")];

@@ -19,7 +19,14 @@ const COURSE = {
         { id: "2.2", title: "จากยุคหินถึงการเข้าสู่สมัยประวัติศาสตร์", file: "02-2.html" },
         { id: "2.3", title: "แคว้นโบราณในประเทศไทย (พุทธศตวรรษที่ 12–19)", file: "02-3.html" },
         { id: "2.4", title: "อยุธยา ธนบุรี และรัตนโกสินทร์", file: "02-4.html" }
-      ] }, { no: 3, title: "", parts: [] }, { no: 4, title: "", parts: [] },
+      ] }, { no: 3, title: "การเมืองการปกครองไทย", author: "รองศาสตราจารย์ ดร.ปัณฉัตร หมอยาดี",
+        parts: [ {id:"3.1", title:"การปกครองไทยสมัยจารีต", file:"03-1.html"},
+                 {id:"3.2", title:"แนวคิดตะวันตกกับการปกครองไทย", file:"03-2.html"},
+                 {id:"3.3", title:"การเมืองไทยภายใต้ระบอบประชาธิปไตย", file:"03-3.html"} ] }, { no: 4, title: "เศรษฐกิจไทย", author: "ศาสตราจารย์ ดร.พอพันธ์ อุยยานนท์",
+        parts: [ {id:"4.1", title:"เศรษฐกิจไทย พ.ศ. 2398–2475", file:"04-1.html"},
+                 {id:"4.2", title:"เศรษฐกิจไทย พ.ศ. 2475–2504", file:"04-2.html"},
+                 {id:"4.3", title:"เศรษฐกิจไทยตามแผนพัฒนาฯ (พ.ศ. 2504–2539)", file:"04-3.html"},
+                 {id:"4.4", title:"เศรษฐกิจไทยตามแผนพัฒนาฯ (พ.ศ. 2540–2564)", file:"04-4.html"} ] },
     { no: 5, title: "", parts: [] }, { no: 6, title: "", parts: [] }, { no: 7, title: "", parts: [] },
     { no: 8, title: "", parts: [] }, { no: 9, title: "", parts: [] }, { no: 10, title: "", parts: [] },
     { no: 11, title: "", parts: [] }, { no: 12, title: "", parts: [] }, { no: 13, title: "", parts: [] },
@@ -170,7 +177,7 @@ function initQuizzes() {
 
 // ตารางบนมือถือ: คัดลอกหัวคอลัมน์ไปเป็นป้ายของแต่ละช่อง (data-label)
 function labelTables() {
-  document.querySelectorAll("table.t").forEach(t => {
+  document.querySelectorAll("table.t:not(.keep)").forEach(t => {
     const head = t.querySelector("tr");
     if (!head || !head.querySelector("th")) return;
     const names = [...head.children].map(c => c.textContent.trim());
