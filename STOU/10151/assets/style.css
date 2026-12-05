@@ -288,3 +288,14 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .overview ol.compact li{break-inside:avoid}
 @media (max-width:900px){.main{padding-bottom:110px}.overview ol.compact{columns:1}}
 
+
+/* ---------- single-block layout (no left/right columns) ---------- */
+.grid,.cmap,.legend,.two-col,.sp-cols{grid-template-columns:1fr}
+.two-col{gap:12px}
+.two-col>div+div{border-top:1px dashed var(--line);padding-top:10px}
+.overview ol.compact{columns:1}
+.mindmap{grid-template-columns:1fr}
+.mm-center{width:130px;margin:0 auto 14px;order:-1}
+.mm-left,.mm-right{padding:0}
+.mm-left::after,.mm-right::before,.mm-branch::before{display:none}
+.mm-side+.mm-side,.mm-center+.mm-side{margin-top:10px}
