@@ -27,7 +27,11 @@ const COURSE = {
                  {id:"4.2", title:"เศรษฐกิจไทย พ.ศ. 2475–2504", file:"04-2.html"},
                  {id:"4.3", title:"เศรษฐกิจไทยตามแผนพัฒนาฯ (พ.ศ. 2504–2539)", file:"04-3.html"},
                  {id:"4.4", title:"เศรษฐกิจไทยตามแผนพัฒนาฯ (พ.ศ. 2540–2564)", file:"04-4.html"} ] },
-    { no: 5, title: "", parts: [] }, { no: 6, title: "", parts: [] }, { no: 7, title: "", parts: [] },
+    { no: 5, title: "สังคมไทย", author: "รองศาสตราจารย์ศุภรัตน์ เลิศพาณิชย์กุล",
+        parts: [ {id:"5.1", title:"สังคมไทยในสมัยจารีต", file:"05-1.html"},
+                 {id:"5.2", title:"การเข้าสู่สังคมสมัยใหม่", file:"05-2.html"},
+                 {id:"5.3", title:"ภาพรวมของสังคมไทยร่วมสมัย", file:"05-3.html"} ] },
+    { no: 6, title: "", parts: [] }, { no: 7, title: "", parts: [] },
     { no: 8, title: "", parts: [] }, { no: 9, title: "", parts: [] }, { no: 10, title: "", parts: [] },
     { no: 11, title: "", parts: [] }, { no: 12, title: "", parts: [] }, { no: 13, title: "", parts: [] },
     { no: 14, title: "", parts: [] }, { no: 15, title: "", parts: [] }
