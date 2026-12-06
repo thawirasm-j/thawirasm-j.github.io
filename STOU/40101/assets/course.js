@@ -57,23 +57,42 @@ const COURSE = {
     },
     {
       "no": 6,
-      "title": "",
-      "parts": []
+      "title": "การใช้เหตุผลในทางกฎหมาย",
+      "author": "อาจารย์ ดร.คนึงนิจ แซ่เฮง",
+      "parts": [
+        { id: "6.1", title: "การใช้เหตุผลในการบัญญัติกฎหมาย", file: "06-1.html" },
+        { id: "6.2", title: "การใช้เหตุผลในการต่อสู้คดี", file: "06-2.html" },
+        { id: "6.3", title: "การใช้เหตุผลในการวินิจฉัยคดีและการให้ความเห็นทางกฎหมาย", file: "06-3.html" }
+      ]
     },
     {
       "no": 7,
-      "title": "",
-      "parts": []
+      "title": "ระบบกระบวนการยุติธรรม",
+      "author": "รองศาสตราจารย์ ดร.ปวินี ไพรทอง",
+      "parts": [
+        { id: "7.1", title: "แนวคิดพื้นฐานเกี่ยวกับกระบวนการยุติธรรม", file: "07-1.html" },
+        { id: "7.2", title: "ระบบกระบวนการยุติธรรมหลักในปัจจุบัน", file: "07-2.html" },
+        { id: "7.3", title: "การเข้าถึงกระบวนการยุติธรรม", file: "07-3.html" },
+        { id: "7.4", title: "ประเภทกระบวนการยุติธรรมในประเทศไทย", file: "07-4.html" }
+      ]
     },
     {
       "no": 8,
-      "title": "",
-      "parts": []
+      "title": "ระบบศาลของไทย",
+      "author": "อาจารย์ ดร.ศาสดา วิริยานุพงศ์",
+      "parts": [
+        { id: "8.1", title: "แนวคิดเบื้องต้นเกี่ยวกับระบบศาลและพัฒนาการระบบศาลของไทย", file: "08-1.html" },
+        { id: "8.2", title: "ระบบศาลตามรัฐธรรมนูญแห่งราชอาณาจักรไทย", file: "08-2.html" }
+      ]
     },
     {
       "no": 9,
-      "title": "",
-      "parts": []
+      "title": "ความสัมพันธ์ระหว่างกฎหมายกับศาสตร์อื่นๆ",
+      "author": "ผศ.วิภุส แสนเจริญ (ผู้ปรับปรุง) · ศ.ศรีราชา วงศารยางกูร (เจริญพานิช) (ผู้เขียนเดิม)",
+      "parts": [
+        { id: "9.1", title: "ความสัมพันธ์ระหว่างกฎหมายกับสังคมศาสตร์", file: "09-1.html" },
+        { id: "9.2", title: "ความสัมพันธ์ระหว่างกฎหมายกับวิทยาศาสตร์", file: "09-2.html" }
+      ]
     },
     {
       "no": 10,
@@ -123,6 +142,7 @@ function renderSidebar() {
       <div class="code">ชุดวิชา ${esc(COURSE.code)}</div>
       <div class="name">${esc(COURSE.name)}</div>
       <div class="sub">สรุปรายตอน · แนวคิดหลัก · รายละเอียด · MCQ</div></a>
+    <a class="side-mock${document.body.dataset.page === "mock" ? " current" : ""}" href="mock.html">📝 ข้อสอบเสมือนจริง 100 ข้อ</a>
     <nav class="side-units">`;
   for (const u of COURSE.units) {
     const has = u.parts.some(p => p.file);
@@ -263,8 +283,32 @@ function initQuizzes() {
   });
 }
 
+
+// ป้ายหัวคอลัมน์สำหรับมือถือ (ตารางถูกแปลงเป็นการ์ดและซ่อนแถวหัว)
+function labelTableCells() {
+  document.querySelectorAll("table.t:not(.keep)").forEach(t => {
+    const rows = Array.from(t.rows); if (rows.length < 2) return;
+    const heads = Array.from(rows[0].cells).filter(c => c.tagName === "TH");
+    if (!heads.length) return;
+    const names = []; heads.forEach(h => { for (let k = 0; k < (h.colSpan || 1); k++) names.push(h.textContent.trim()); });
+    const all = t.classList.contains("lbl");
+    if (!all && names.length < 3) return;
+    const occ = [];
+    rows.slice(1).forEach((r, ri) => {
+      let col = 0;
+      Array.from(r.cells).forEach(c => {
+        while (occ[ri] && occ[ri][col]) col++;
+        const span = c.rowSpan || 1;
+        for (let k = 1; k < span; k++) { occ[ri + k] = occ[ri + k] || []; occ[ri + k][col] = true; }
+        if (names[col] && (all || col > 0)) c.setAttribute("data-label", names[col]);
+        col += c.colSpan || 1;
+      });
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  renderSidebar(); renderUnitCards(); initQuizzes();
+  renderSidebar(); renderUnitCards(); initQuizzes(); labelTableCells();
   // บนจอเล็ก พับแผนผังความคิดไว้ก่อน (แตะเพื่อเปิด)
   if (window.matchMedia("(max-width:900px)").matches)
     document.querySelectorAll("details.mindmap-wrap").forEach(d => d.removeAttribute("open"));
