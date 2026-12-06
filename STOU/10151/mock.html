@@ -44,10 +44,10 @@
   <div class="mk-bar">
     <div class="mk-timer" id="timer">3:00:00</div>
     <div class="mk-count"><span id="answered">0</span>/100 ข้อ</div>
-    <button class="mk-btn small" id="btn-nav">ผังข้อสอบ</button>
-    <button class="mk-btn small primary" id="btn-submit">ส่งข้อสอบ</button>
+    <button class="mk-btn small" id="btn-nav">ผัง<span class="mk-long">ข้อสอบ</span></button>
+    <button class="mk-btn small primary" id="btn-submit">ส่ง<span class="mk-long">ข้อสอบ</span></button>
   </div>
-  <div class="mk-nav" id="nav" hidden></div>
+  <div class="mk-nav-wrap" id="nav-wrap" hidden><div class="mk-nav-head"><span>ผังข้อสอบ · <i class="lg done"></i>ตอบแล้ว <i class="lg flagged"></i>ทำเครื่องหมาย</span><button class="mk-btn small" id="nav-close">ปิด ✕</button></div><div class="mk-nav" id="nav"></div></div>
   <div class="mk-warn" id="warn" hidden></div>
   <div id="paper"></div>
   <div class="mk-actions end"><button class="mk-btn primary" id="btn-submit2">ส่งข้อสอบ</button></div>
@@ -132,7 +132,7 @@
     $("history").innerHTML = h.length ? `<h2>ประวัติการสอบ</h2><table class="t keep"><tr><th>วันที่</th><th>คะแนน</th><th>ผล</th><th>เวลาที่ใช้</th></tr>` +
       h.slice().reverse().slice(0, 20).map(r => `<tr><td>${new Date(r.at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}</td><td>${r.score}/100</td><td><span class="mk-g ${r.g}">${r.g}</span></td><td>${fmt(r.used)}</td></tr>`).join("") + `</table>` : "";
   }
-  function show(id) { ["v-start", "v-exam", "v-result"].forEach(v => $(v).hidden = v !== id); window.scrollTo(0, 0); }
+  function show(id) { ["v-start", "v-exam", "v-result"].forEach(v => $(v).hidden = v !== id); document.body.classList.toggle("mk-exam-on", id === "v-exam"); window.scrollTo(0, 0); }
 
   /* ---------- ระหว่างสอบ ---------- */
   let cur = null, tick = null;
@@ -174,8 +174,15 @@
     if (cur.ans[i] === j) delete cur.ans[i]; else cur.ans[i] = j;   // แตะซ้ำ = ยกเลิกคำตอบ
     store.set("cur", cur); paint(i);
   });
-  $("btn-nav").onclick = () => { $("nav").hidden = !$("nav").hidden; };
-  $("nav").addEventListener("click", () => { if (window.innerWidth < 900) $("nav").hidden = true; });
+  $("btn-nav").onclick = () => { $("nav-wrap").hidden = !$("nav-wrap").hidden; };
+  $("nav-close").onclick = () => { $("nav-wrap").hidden = true; };
+  $("nav").addEventListener("click", e => {
+    const a = e.target.closest("a[data-i]"); if (!a) return;
+    e.preventDefault();
+    $("nav-wrap").hidden = true;   // ปิดผังแล้วค่อยเลื่อนไปข้อนั้น ผังจะได้ไม่บังโจทย์
+    const q = $("q" + a.dataset.i), bar = document.querySelector(".mk-bar").offsetHeight;
+    window.scrollTo({ top: q.getBoundingClientRect().top + window.scrollY - bar - 8, behavior: "instant" });
+  });
   function trySubmit() {
     const blank = N - Object.keys(cur.ans).length, fl = Object.keys(cur.flag).length;
     const msg = (blank ? `ยังไม่ได้ตอบ ${blank} ข้อ\n` : "") + (fl ? `มีข้อที่ทำเครื่องหมายไว้ ${fl} ข้อ\n` : "") + "ยืนยันส่งข้อสอบ?";
