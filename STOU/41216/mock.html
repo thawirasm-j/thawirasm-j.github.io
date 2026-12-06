@@ -27,6 +27,11 @@
     <tr><td>75 ขึ้นไป</td><td><span class="mk-g H">H</span> ผ่านดีมาก</td></tr>
   </table>
   <p class="note" id="rule-note"></p>
+  <div class="mk-focus" id="focus-box" hidden>
+    <label for="opt-focus"><b>หน่วยเน้น</b> (อัตนัยจะออกเฉพาะหน่วยที่กรอก · เว้นว่าง = สุ่มจากทุกหน่วย)</label>
+    <input type="text" id="opt-focus" inputmode="numeric" placeholder="เช่น 2-5, 8, 13-14">
+    <div class="note" id="focus-msg"></div>
+  </div>
   <label class="mk-opt"><input type="checkbox" id="opt-fresh" checked> เลือกข้อที่ยังไม่เคยเจอในการสอบครั้งก่อนก่อน</label>
   <div class="mk-actions">
     <button class="mk-btn primary" id="btn-start">เริ่มทำข้อสอบ</button>
@@ -106,6 +111,31 @@
     (X.essays ? ` · อัตนัย ${X.essays} ข้อ (ต่างหน่วยกันเท่าที่คลังมี) — <b>หลังส่งข้อสอบ</b> ตรวจอัตนัยด้วยการคัดลอก prompt ให้ AI แล้ววางผลกลับ หรือตรวจเองตามเกณฑ์` : "") +
     ` · ระหว่างสอบไม่แสดงเฉลย · ปิดหน้าแล้วกลับมาทำต่อได้ เวลายังเดินต่อ`;
 
+  /* ---------- หน่วยเน้น (อัตนัย) ----------
+     เปิดด้วย COURSE.exam.focus = true · ผู้เรียนกรอกเอง เช่น "2-5, 8, 13-14" · เก็บใน localStorage */
+  function parseFocus(t) {
+    const set = new Set();
+    String(t || "").replace(/[๐-๙]/g, d => "๐๑๒๓๔๕๖๗๘๙".indexOf(d)).split(/[,\s]+/).forEach(x => {
+      const m = x.match(/^(\d+)(?:[-–](\d+))?$/); if (!m) return;
+      const a = +m[1], b = m[2] ? +m[2] : a;
+      for (let u = Math.min(a, b); u <= Math.max(a, b); u++) if (u >= 1 && u <= COURSE.units.length) set.add(u);
+    });
+    return [...set].sort((a, b) => a - b);
+  }
+  const focusPool = units => units.length ? EB.filter(e => units.includes(e.u)) : EB;
+  function focusMsg() {
+    const t = $("opt-focus").value, u = parseFocus(t), pool = focusPool(u);
+    store.set("focus", t);
+    if (!t.trim()) { $("focus-msg").textContent = `ไม่ได้กรอก — สุ่มอัตนัยจากทุกหน่วย (คลังมี ${EB.length} ข้อ)`; return; }
+    if (!u.length) { $("focus-msg").innerHTML = `<span class="es-err">อ่านเลขหน่วยไม่ได้</span> — ใช้รูปแบบ 2-5, 8, 13-14`; return; }
+    $("focus-msg").innerHTML = `หน่วยเน้น: <b>${u.join(", ")}</b> · คลังอัตนัยในหน่วยเหล่านี้ ${pool.length} ข้อ` +
+      (pool.length < X.essays ? ` <span class="es-err">— ยังไม่พอ ${X.essays} ข้อ ชุดนี้จะมีอัตนัย ${pool.length} ข้อ</span>` : "");
+  }
+  if (X.essays && X.focus) {
+    $("focus-box").hidden = false; $("opt-focus").value = store.get("focus", "");
+    $("opt-focus").addEventListener("input", focusMsg); focusMsg();
+  }
+
   /* ---------- สุ่มข้อสอบ ---------- */
   function quotas(units) {
     // จำนวนข้อต่อหน่วย 6–8 รวมเป็น 100 (ถ้าคลังโจทย์ยังไม่ครบทุกหน่วย จะออกเท่าที่ออกได้)
@@ -140,11 +170,12 @@
     picked.sort((a, b) => a.ord - b.ord);
     // อัตนัย: เลือกข้อที่เคยเจอน้อยก่อน และให้ต่างหน่วยกันเท่าที่ทำได้
     const es = [], eu = new Set();
-    const epool = shuffle(EB.slice()).sort((a, b) => (fresh ? (seen[a.id] || 0) - (seen[b.id] || 0) : 0));
+    const fu = X.focus ? parseFocus($("opt-focus").value) : [];
+    const epool = shuffle(focusPool(fu).slice()).sort((a, b) => (fresh ? (seen[a.id] || 0) - (seen[b.id] || 0) : 0));
     for (const e of epool) { if (es.length >= EN) break; if (!eu.has(e.u)) { es.push(e.id); eu.add(e.u); } }
     for (const e of epool) { if (es.length >= EN) break; if (!es.includes(e.id)) es.push(e.id); }
     es.sort((a, b) => EB.findIndex(e => e.id === a) - EB.findIndex(e => e.id === b));
-    return { ids: picked.map(p => p.id), es, eans: {}, ans: {}, flag: {}, start: Date.now(), end: Date.now() + DURATION };
+    return { ids: picked.map(p => p.id), es, focus: fu, eans: {}, ans: {}, flag: {}, start: Date.now(), end: Date.now() + DURATION };
   }
 
   /* ---------- หน้าเริ่ม ---------- */
@@ -270,7 +301,7 @@
     return `<div class="mk-tot"><div class="mk-big"><b>${r.total == null ? "–" : r.total}</b><span>/100</span></div>
       <div class="part">ปรนัย <b>${r.score * X.mcqPt}</b>/${mf}</div>${r.es.length ? `<div class="part">อัตนัย <b>${r.essay == null ? "รอตรวจ" : r.essay}</b>/${r.ef}</div>` : ""}
       <div>${r.g ? `<span class="mk-g big ${r.g}">${r.g}</span> <b>${gradeText[r.g]}</b>` : `<b>ยังไม่ตัดเกรด</b> — ตรวจอัตนัยให้ครบ ${r.es.length} ข้อด้านล่าง`}</div></div>
-      <p class="note">เวลาที่ใช้ ${fmt(r.used)}${r.timeout ? " · หมดเวลา ระบบส่งข้อสอบอัตโนมัติ" : ""} · ปรนัยไม่ได้ตอบ ${r.ids.length - Object.keys(r.ans).length} ข้อ${(r.ids.length < N || r.es.length < X.essays) ? " · คลังโจทย์ยังไม่ครบทุกหน่วย ชุดนี้จึงมีปรนัย " + r.ids.length + " ข้อ อัตนัย " + r.es.length + " ข้อ (คะแนนรวมคิดเป็นร้อยละ)" : ""}</p>`;
+      <p class="note">เวลาที่ใช้ ${fmt(r.used)}${r.timeout ? " · หมดเวลา ระบบส่งข้อสอบอัตโนมัติ" : ""} · ปรนัยไม่ได้ตอบ ${r.ids.length - Object.keys(r.ans).length} ข้อ${(r.ids.length < N || r.es.length < X.essays) ? " · คลังโจทย์ยังไม่ครบทุกหน่วย ชุดนี้จึงมีปรนัย " + r.ids.length + " ข้อ อัตนัย " + r.es.length + " ข้อ (คะแนนรวมคิดเป็นร้อยละ)" : ""}${r.focus && r.focus.length ? " · อัตนัยจากหน่วยเน้น " + r.focus.join(", ") : ""}</p>`;
   }
   function essayGrading(r) {
     const box = $("essay-grade");

@@ -3,7 +3,7 @@
    เพิ่มตอนใหม่: ใส่ชื่อไฟล์ใน file ของตอนนั้น (เช่น "02-1.html") — แถบนำทางและหน้า index อัปเดตเองทุกหน้า
    ช่อง title ของหน่วย/ตอน ใส่ตาม "แผนการสอนประจำหน่วย" ในหนังสือ · author = ผู้เขียนหน่วย (ถ้ามี) */
 const COURSE = {
-  "exam": {"mcq": 40, "perMin": 2, "perMax": 3, "objMax": 1, "partMax": 2, "essays": 3, "mcqPt": 1, "minutes": 180},
+  "exam": {"mcq": 40, "perMin": 2, "perMax": 3, "objMax": 1, "partMax": 2, "essays": 3, "mcqPt": 1, "minutes": 180, "focus": true},
   "code": "41216",
   "name": "กฎหมายอาญา: ภาคบทบัญญัติทั่วไป ความผิด และลหุโทษ",
   "units": [

@@ -417,3 +417,5 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .mk-tot .part b{font-size:20px}
 @media (max-width:900px){.essay{padding:14px 14px}.es-ans{min-height:340px}.es-self-row{flex-direction:column;gap:2px}.es-self-row input{width:90px}.main{padding-bottom:110px}}
 @media print{.es-actions,.es-panel{display:none}}
+.mk-focus{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0}
+.mk-focus input{display:block;width:100%;max-width:360px;font:inherit;padding:6px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px}
