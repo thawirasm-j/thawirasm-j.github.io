@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ข้อสอบเสมือนจริง | 10151 ไทยศึกษา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="mock">
+<div class="layout">
+<aside id="sidebar" class="sidebar"></aside>
+<main class="main">
+<button class="menu-btn">☰ สารบัญ</button>
+<div class="crumb"><a href="index.html" id="crumb-home">หน้าหลัก</a> › ข้อสอบเสมือนจริง</div>
+
+<!-- ===== หน้าเริ่ม ===== -->
+<section id="v-start">
+  <h1>ข้อสอบเสมือนจริง (Mock Exam)</h1>
+  <div class="mk-rules">
+    <div class="mk-rule"><b>100</b><span>ข้อ · 5 ตัวเลือก</span></div>
+    <div class="mk-rule"><b>3</b><span>ชั่วโมง</span></div>
+    <div class="mk-rule"><b>6–8</b><span>ข้อต่อหน่วย ครบ 15 หน่วย</span></div>
+  </div>
+  <table class="t keep mk-grade-table">
+    <tr><th>คะแนน</th><th>ผล</th></tr>
+    <tr><td>ต่ำกว่า 60</td><td><span class="mk-g U">U</span> ไม่ผ่าน</td></tr>
+    <tr><td>60 – 74</td><td><span class="mk-g S">S</span> ผ่าน</td></tr>
+    <tr><td>75 ขึ้นไป</td><td><span class="mk-g H">H</span> ผ่านดีมาก</td></tr>
+  </table>
+  <p class="note">สุ่มจากคลังโจทย์ทบทวนทุกตอน (<span id="bank-n"></span> ข้อ) · แต่ละหน่วยออก 6–8 ข้อ กระจายตามวัตถุประสงค์ วัตถุประสงค์ละ 0–2 ข้อ · ระหว่างสอบไม่แสดงเฉลย เฉลยพร้อมเหตุผลจะแสดงหลังส่งข้อสอบ · ปิดหน้าแล้วกลับมาทำต่อได้ เวลายังเดินต่อ</p>
+  <label class="mk-opt"><input type="checkbox" id="opt-fresh" checked> เลือกข้อที่ยังไม่เคยเจอในการสอบครั้งก่อนก่อน</label>
+  <div class="mk-actions">
+    <button class="mk-btn primary" id="btn-start">เริ่มทำข้อสอบ</button>
+    <button class="mk-btn" id="btn-resume" hidden>ทำชุดที่ค้างไว้ต่อ</button>
+  </div>
+  <div id="history"></div>
+</section>
+
+<!-- ===== ระหว่างสอบ ===== -->
+<section id="v-exam" hidden>
+  <div class="mk-bar">
+    <div class="mk-timer" id="timer">3:00:00</div>
+    <div class="mk-count"><span id="answered">0</span>/100 ข้อ</div>
+    <button class="mk-btn small" id="btn-nav">ผังข้อสอบ</button>
+    <button class="mk-btn small primary" id="btn-submit">ส่งข้อสอบ</button>
+  </div>
+  <div class="mk-nav" id="nav" hidden></div>
+  <div class="mk-warn" id="warn" hidden></div>
+  <div id="paper"></div>
+  <div class="mk-actions end"><button class="mk-btn primary" id="btn-submit2">ส่งข้อสอบ</button></div>
+</section>
+
+<!-- ===== ผลสอบ ===== -->
+<section id="v-result" hidden>
+  <h1>ผลการสอบ</h1>
+  <div class="mk-score" id="score"></div>
+  <h2>คะแนนรายหน่วย</h2>
+  <div id="by-unit"></div>
+  <h2>เฉลยและเหตุผล</h2>
+  <div class="mk-filter" id="filter">
+    <button data-f="all" class="on">ทั้งหมด</button>
+    <button data-f="wrong">ตอบผิด</button>
+    <button data-f="blank">ไม่ได้ตอบ</button>
+    <button data-f="flag">ข้อที่ทำเครื่องหมาย</button>
+  </div>
+  <div id="review"></div>
+  <div class="mk-actions end"><button class="mk-btn primary" id="btn-again">สอบชุดใหม่</button> <button class="mk-btn" id="btn-home">กลับหน้าเริ่ม</button></div>
+</section>
+
+</main>
+</div>
+<script src="assets/course.js"></script>
+<script src="assets/bank.js"></script>
+<script>
+(() => {
+  const N = 100, PER_MIN = 6, PER_MAX = 8, OBJ_MAX = 2, DURATION = 3 * 60 * 60 * 1000;
+  const K = ["ก", "ข", "ค", "ง", "จ"];
+  const P = "mock-" + COURSE.code + "-";
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(P + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(P + k); } catch (e) {} }
+  };
+  const Q = {}; BANK.forEach(o => o.qs.forEach(q => Q[q.id] = { ...q, u: o.u, part: o.part, file: o.file, obj: o.obj, objTitle: o.objTitle }));
+  const unitTitle = n => (COURSE.units.find(u => u.no === n) || {}).title || "";
+  const grade = s => s >= 75 ? "H" : s >= 60 ? "S" : "U";
+  const gradeText = { H: "ผ่านดีมาก", S: "ผ่าน", U: "ไม่ผ่าน" };
+  const rnd = n => Math.floor(Math.random() * n);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+  $("bank-n").textContent = Object.keys(Q).length.toLocaleString();
+
+  /* ---------- สุ่มข้อสอบ ---------- */
+  function quotas(units) {
+    // จำนวนข้อต่อหน่วย 6–8 รวมเป็น 100
+    let q = units.map(() => PER_MIN), left = N - PER_MIN * units.length;
+    while (left > 0) { const i = rnd(units.length); if (q[i] < PER_MAX) { q[i]++; left--; } }
+    return q;
+  }
+  function build(fresh) {
+    const seen = store.get("seen", {});
+    const units = [...new Set(BANK.map(o => o.u))].sort((a, b) => a - b);
+    const qt = quotas(units), picked = [];
+    units.forEach((u, ui) => {
+      const objs = BANK.filter(o => o.u === u).map(o => ({ o, n: 0, used: new Set() }));
+      for (let k = 0; k < qt[ui]; k++) {
+        // วัตถุประสงค์ละ 0–2 ข้อ: เลือกวัตถุประสงค์ที่ยังไม่ออกก่อน (น้ำหนัก 1) ที่ออกแล้ว 1 ข้อมีโอกาสน้อย (0.15)
+        const cand = objs.filter(x => x.n < OBJ_MAX && x.n < x.o.qs.length);
+        const w = cand.map(x => x.n === 0 ? 1 : 0.15), tot = w.reduce((a, b) => a + b, 0);
+        let r = Math.random() * tot, x = cand[cand.length - 1];
+        for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r <= 0) { x = cand[i]; break; } }
+        let pool = x.o.qs.filter(q => !x.used.has(q.id));
+        if (fresh) { const m = Math.min(...pool.map(q => seen[q.id] || 0)); pool = pool.filter(q => (seen[q.id] || 0) === m); }
+        const q = pool[rnd(pool.length)];
+        x.used.add(q.id); x.n++; picked.push({ id: q.id, u, ord: BANK.indexOf(x.o) * 100 + x.o.qs.indexOf(q) });
+      }
+    });
+    // เรียงตามหน่วยและลำดับเนื้อหา เหมือนข้อสอบจริงที่ไล่ตามหน่วย
+    picked.sort((a, b) => a.ord - b.ord);
+    return { ids: picked.map(p => p.id), ans: {}, flag: {}, start: Date.now(), end: Date.now() + DURATION };
+  }
+
+  /* ---------- หน้าเริ่ม ---------- */
+  function showStart() {
+    show("v-start");
+    $("btn-resume").hidden = !store.get("cur", null);
+    const h = store.get("history", []);
+    $("history").innerHTML = h.length ? `<h2>ประวัติการสอบ</h2><table class="t keep"><tr><th>วันที่</th><th>คะแนน</th><th>ผล</th><th>เวลาที่ใช้</th></tr>` +
+      h.slice().reverse().slice(0, 20).map(r => `<tr><td>${new Date(r.at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}</td><td>${r.score}/100</td><td><span class="mk-g ${r.g}">${r.g}</span></td><td>${fmt(r.used)}</td></tr>`).join("") + `</table>` : "";
+  }
+  function show(id) { ["v-start", "v-exam", "v-result"].forEach(v => $(v).hidden = v !== id); window.scrollTo(0, 0); }
+
+  /* ---------- ระหว่างสอบ ---------- */
+  let cur = null, tick = null;
+  function startExam(c) {
+    cur = c; store.set("cur", cur); show("v-exam");
+    $("paper").innerHTML = cur.ids.map((id, i) => {
+      const q = Q[id];
+      return `<div class="q mk-q" id="q${i}" data-i="${i}"><p class="q-text"><span class="qn">${i + 1}.</span>${q.s}</p>
+        <ol class="choices">${q.c.map((c, j) => `<li data-j="${j}"><span class="k">${K[j]}</span><span>${c}</span></li>`).join("")}</ol>
+        <button class="mk-flag" data-i="${i}">⚑ ทำเครื่องหมาย</button></div>`;
+    }).join("");
+    $("nav").innerHTML = cur.ids.map((_, i) => `<a href="#q${i}" data-i="${i}">${i + 1}</a>`).join("");
+    cur.ids.forEach((_, i) => paint(i));
+    clearInterval(tick); tick = setInterval(timer, 1000); timer();
+  }
+  function paint(i) {
+    const el = $("q" + i), a = cur.ans[i];
+    el.querySelectorAll("li").forEach(li => li.classList.toggle("picked", Number(li.dataset.j) === a));
+    el.classList.toggle("flagged", !!cur.flag[i]);
+    const n = $("nav").querySelector(`[data-i="${i}"]`);
+    n.classList.toggle("done", a !== undefined); n.classList.toggle("flagged", !!cur.flag[i]);
+    $("answered").textContent = Object.keys(cur.ans).length;
+  }
+  function timer() {
+    const left = cur.end - Date.now();
+    $("timer").textContent = fmt(left);
+    $("timer").classList.toggle("low", left < 30 * 60 * 1000);
+    const w = $("warn");
+    if (left <= 0) { submit(true); return; }
+    if (left < 5 * 60 * 1000) { w.hidden = false; w.textContent = "เหลือเวลาไม่ถึง 5 นาที — ตรวจข้อที่ยังไม่ได้ตอบ"; }
+    else if (left < 30 * 60 * 1000) { w.hidden = false; w.textContent = "เหลือเวลาไม่ถึง 30 นาที"; }
+    else w.hidden = true;
+  }
+  $("paper").addEventListener("click", e => {
+    const f = e.target.closest(".mk-flag");
+    if (f) { const i = +f.dataset.i; cur.flag[i] = !cur.flag[i]; if (!cur.flag[i]) delete cur.flag[i]; store.set("cur", cur); paint(i); return; }
+    const li = e.target.closest("li[data-j]"); if (!li) return;
+    const i = +li.closest(".mk-q").dataset.i, j = +li.dataset.j;
+    if (cur.ans[i] === j) delete cur.ans[i]; else cur.ans[i] = j;   // แตะซ้ำ = ยกเลิกคำตอบ
+    store.set("cur", cur); paint(i);
+  });
+  $("btn-nav").onclick = () => { $("nav").hidden = !$("nav").hidden; };
+  $("nav").addEventListener("click", () => { if (window.innerWidth < 900) $("nav").hidden = true; });
+  function trySubmit() {
+    const blank = N - Object.keys(cur.ans).length, fl = Object.keys(cur.flag).length;
+    const msg = (blank ? `ยังไม่ได้ตอบ ${blank} ข้อ\n` : "") + (fl ? `มีข้อที่ทำเครื่องหมายไว้ ${fl} ข้อ\n` : "") + "ยืนยันส่งข้อสอบ?";
+    if (confirm(msg)) submit(false);
+  }
+  $("btn-submit").onclick = trySubmit; $("btn-submit2").onclick = trySubmit;
+
+  /* ---------- ส่งข้อสอบ / ผล ---------- */
+  function submit(timeout) {
+    clearInterval(tick);
+    const used = Math.min(Date.now(), cur.end) - cur.start;
+    const res = { ...cur, used, timeout, at: Date.now() };
+    res.score = res.ids.reduce((s, id, i) => s + (res.ans[i] === Q[id].a ? 1 : 0), 0);
+    res.g = grade(res.score);
+    const h = store.get("history", []); h.push({ at: res.at, score: res.score, g: res.g, used }); store.set("history", h.slice(-50));
+    const seen = store.get("seen", {}); res.ids.forEach(id => seen[id] = (seen[id] || 0) + 1); store.set("seen", seen);
+    store.set("last", res); store.del("cur"); cur = null;
+    showResult(res);
+  }
+  function showResult(r) {
+    show("v-result");
+    $("score").innerHTML = `<div class="mk-big"><b>${r.score}</b><span>/100</span></div>
+      <div><span class="mk-g big ${r.g}">${r.g}</span> <b>${gradeText[r.g]}</b><br>
+      <span class="note">เวลาที่ใช้ ${fmt(r.used)}${r.timeout ? " · หมดเวลา ระบบส่งข้อสอบอัตโนมัติ" : ""} · ไม่ได้ตอบ ${N - Object.keys(r.ans).length} ข้อ</span></div>`;
+    const by = {};
+    r.ids.forEach((id, i) => { const u = Q[id].u; by[u] = by[u] || { n: 0, ok: 0 }; by[u].n++; if (r.ans[i] === Q[id].a) by[u].ok++; });
+    $("by-unit").innerHTML = `<table class="t keep mk-units"><tr><th>หน่วย</th><th>ถูก</th><th></th></tr>` +
+      Object.keys(by).sort((a, b) => a - b).map(u => { const x = by[u], p = Math.round(100 * x.ok / x.n);
+        return `<tr class="${p < 60 ? "weak" : ""}"><td><b>${u}</b> ${unitTitle(+u)}</td><td>${x.ok}/${x.n}</td><td><span class="mk-meter"><i style="width:${p}%"></i></span></td></tr>`; }).join("") +
+      `</table><p class="note">แถวสีแดง = ได้ต่ำกว่า 60% ควรทบทวนหน่วยนั้นก่อน</p>`;
+    $("review").innerHTML = r.ids.map((id, i) => {
+      const q = Q[id], a = r.ans[i], ok = a === q.a, st = a === undefined ? "blank" : ok ? "ok" : "wrong";
+      return `<div class="q done mk-r ${st}${r.flag[i] ? " flag" : ""}"><p class="q-text"><span class="qn">${i + 1}.</span>${q.s}</p>
+        <ol class="choices">${q.c.map((c, j) => `<li class="${j === q.a ? "correct" : j === a ? "wrong" : ""}"><span class="k">${K[j]}</span><span>${c}</span></li>`).join("")}</ol>
+        <div class="explain"><span class="verdict ${ok ? "ok" : "bad"}">${a === undefined ? "ไม่ได้ตอบ · เฉลย " + K[q.a] : ok ? "ถูกต้อง" : "ผิด · เฉลย " + K[q.a]}</span>${q.e}
+        <div class="mk-src">ทบทวน: <a href="${q.file}#${q.obj}">ตอน ${q.part} · วัตถุประสงค์ ${q.obj.slice(3)}</a> — ${q.objTitle}</div></div></div>`;
+    }).join("");
+    setFilter("all");
+  }
+  function setFilter(f) {
+    $("filter").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+    document.querySelectorAll(".mk-r").forEach(el => el.hidden = !(f === "all" || el.classList.contains(f === "flag" ? "flag" : f)));
+  }
+  $("filter").addEventListener("click", e => { if (e.target.dataset.f) setFilter(e.target.dataset.f); });
+  $("btn-start").onclick = () => {
+    if (store.get("cur", null) && !confirm("มีชุดที่ทำค้างไว้ เริ่มชุดใหม่จะทิ้งชุดเดิม ยืนยัน?")) return;
+    startExam(build($("opt-fresh").checked));
+  };
+  $("btn-resume").onclick = () => { const c = store.get("cur", null); if (!c) return; if (Date.now() >= c.end) { cur = c; submit(true); } else startExam(c); };
+  $("btn-again").onclick = () => startExam(build($("opt-fresh").checked));
+  $("btn-home").onclick = showStart;
+
+  const c0 = store.get("cur", null);
+  if (c0 && Date.now() < c0.end) startExam(c0);
+  else if (c0) { cur = c0; submit(true); }
+  else showStart();
+})();
+</script>
+</body>
+</html>

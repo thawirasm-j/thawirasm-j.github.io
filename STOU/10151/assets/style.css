@@ -299,3 +299,51 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .mm-left,.mm-right{padding:0}
 .mm-left::after,.mm-right::before,.mm-branch::before{display:none}
 .mm-side+.mm-side,.mm-center+.mm-side{margin-top:10px}
+
+/* ---------- ข้อสอบเสมือนจริง (mock.html) ---------- */
+.side-mock{display:block;margin:12px 14px 0;padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+.side-mock:hover{filter:brightness(1.08)}
+.side-mock.current{background:#fff;color:var(--accent)}
+.mock-cta{display:inline-block;margin-top:12px;padding:10px 20px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+.mk-rules{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.mk-rule{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.mk-rule b{display:block;font-size:30px;color:var(--brand);line-height:1.2}
+.mk-rule span{color:var(--muted);font-size:15px}
+.mk-grade-table{max-width:420px}
+.mk-g{display:inline-block;min-width:28px;text-align:center;border-radius:6px;padding:0 7px;font-weight:700;color:#fff}
+.mk-g.U{background:var(--bad)} .mk-g.S{background:#b7791f} .mk-g.H{background:var(--ok)}
+.mk-g.big{font-size:26px;padding:2px 14px;margin-right:6px}
+.mk-opt{display:block;margin:10px 0;font-size:15.5px}
+.mk-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 24px}
+.mk-actions.end{justify-content:center;margin-top:28px}
+.mk-btn{font:inherit;font-size:16px;padding:9px 20px;border-radius:10px;border:1px solid var(--brand-2);background:#fff;color:var(--brand);cursor:pointer;font-weight:600}
+.mk-btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.mk-btn.small{font-size:14.5px;padding:5px 12px}
+.mk-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.mk-timer{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand);min-width:110px}
+.mk-timer.low{color:var(--bad)}
+.mk-count{color:var(--muted);flex:1;white-space:nowrap}
+.mk-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:10px;margin-bottom:14px;position:sticky;top:58px;z-index:19;max-height:60vh;overflow:auto}
+.mk-nav a{display:block;text-align:center;padding:4px 0;border-radius:6px;border:1px solid var(--line);text-decoration:none;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.mk-nav a.done{background:var(--brand-soft);border-color:var(--brand-2);color:var(--brand);font-weight:700}
+.mk-nav a.flagged{box-shadow:inset 0 -3px 0 var(--accent)}
+.mk-warn{background:var(--bad-soft);color:var(--bad);border-radius:9px;padding:8px 14px;margin-bottom:12px;font-weight:600}
+.mk-q{scroll-margin-top:70px}
+.mk-q .choices li.picked{background:var(--brand-soft);border-color:var(--brand)}
+.mk-q .choices li.picked .k{background:var(--brand);color:#fff}
+.mk-flag{margin-top:8px;font:inherit;font-size:13.5px;border:none;background:none;color:var(--muted);cursor:pointer;padding:2px 0}
+.mk-q.flagged{border-color:var(--accent)}
+.mk-q.flagged .mk-flag{color:var(--accent);font-weight:700}
+.mk-score{display:flex;align-items:center;gap:24px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 22px}
+.mk-big b{font-size:56px;color:var(--brand);line-height:1}
+.mk-big span{font-size:22px;color:var(--muted)}
+.mk-units td:first-child{width:60%}
+.mk-units tr.weak td{background:var(--bad-soft)}
+.mk-meter{display:inline-block;width:100%;max-width:160px;height:9px;background:#eee;border-radius:5px;overflow:hidden;vertical-align:middle}
+.mk-meter i{display:block;height:100%;background:var(--brand-2)}
+.mk-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.mk-filter button{font:inherit;font-size:14.5px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 14px;cursor:pointer}
+.mk-filter button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.mk-r.wrong{border-left:4px solid var(--bad)} .mk-r.blank{border-left:4px solid #b7791f} .mk-r.ok{border-left:4px solid var(--ok)}
+.mk-src{margin-top:6px;font-size:14px;color:var(--muted)}
+@media (max-width:900px){.mk-nav{top:54px}.mk-timer{font-size:21px;min-width:96px}.mk-big b{font-size:44px}}
