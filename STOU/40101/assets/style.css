@@ -104,8 +104,8 @@ mark{background:var(--key);padding:0 3px;border-radius:3px;color:inherit}
 table.t{width:100%;border-collapse:collapse;font-size:15.5px;margin:6px 0}
 table.t th,table.t td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}
 table.t th{background:#f1eee6;font-weight:700}
-table.t td.yes{color:var(--ok);font-weight:700}
-table.t td.no{color:var(--bad);font-weight:700}
+table.t td.yes{color:var(--ok);font-weight:700;white-space:nowrap}
+table.t td.no{color:var(--bad);font-weight:700;white-space:nowrap}
 
 /* concept map */
 .cmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 6px}
@@ -361,3 +361,21 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 /* ✎ หมายเหตุแก้ไข (fix) — บรรทัดที่มาของข้อมูลที่ค้นยืนยัน */
 .map-note .src{display:block;font-size:13px;color:var(--muted);margin-top:3px}
 .map-note .src a{word-break:break-word}
+
+/* ความคืบหน้าแบบฝึกหัด */
+.pg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:999px;font-size:12px;font-weight:700;line-height:1;vertical-align:1px;flex:none}
+.pg-ok,.pg-full{background:#2e9e5b;color:#fff}
+.pg-skip{background:#8a86a3;color:#fff}
+.pg-part{background:rgba(46,158,91,.18);color:#2e9e5b;font-variant-numeric:tabular-nums}
+.sidebar .pg-part{background:rgba(120,220,160,.2);color:#9ee6b8}
+.side-unit summary .pg{margin-left:auto}
+.side-parts a,.side-toc a{position:relative}
+.side-parts a .pg,.side-toc a .pg{float:right;margin-top:1px}
+.side-parts a.current .pg-part{background:rgba(46,158,91,.15);color:#2e9e5b}
+.legend-sub{font-size:12px;opacity:.75}
+.unit-card a{align-items:center}
+.unit-card .ptitle{flex:1}
+.quiz-done{font-size:13.5px;font-weight:700;color:#2e9e5b}
+.objective[data-progress="skip"] .quiz-done{color:#8a86a3}
+.objective[data-progress="ok"] .obj-label::after,.objective[data-progress="skip"] .obj-label::after{content:"✓ ทำแล้ว";margin-left:4px;padding:1px 8px;border-radius:999px;background:#2e9e5b;font-size:12px}
+.objective[data-progress="skip"] .obj-label::after{content:"↷ ข้ามแล้ว";background:#8a86a3}
