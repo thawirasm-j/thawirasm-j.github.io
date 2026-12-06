@@ -352,16 +352,6 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .mk-r.wrong{border-left:4px solid var(--bad)} .mk-r.blank{border-left:4px solid #b7791f} .mk-r.ok{border-left:4px solid var(--ok)}
 .mk-src{margin-top:6px;font-size:14px;color:var(--muted)}
 @media (max-width:900px){.mk-nav-wrap{position:fixed;top:auto;left:0;right:0;bottom:0;margin:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.mk-nav{grid-template-columns:repeat(10,1fr);gap:4px;max-height:46vh}.mk-nav a{padding:2px 0;font-size:12.5px}.mk-long{display:none}.mk-count{font-size:14.5px}body.mk-exam-on .menu-btn{display:none}.mk-bar{gap:8px}.mk-timer{font-size:21px;min-width:96px}.mk-big b{font-size:44px}}
-
-/* ---------- 40101: ส่วนเสริมเฉพาะวิชา ---------- */
-@media (max-width:900px){
-  .menu-btn{transition:transform .25s ease,opacity .25s ease}
-  body.menu-hidden:not(.nav-open) .menu-btn{transform:translateY(90px);opacity:0;pointer-events:none}
-}
-/* ✎ หมายเหตุแก้ไข (fix) — บรรทัดที่มาของข้อมูลที่ค้นยืนยัน */
-.map-note .src{display:block;font-size:13px;color:var(--muted);margin-top:3px}
-.map-note .src a{word-break:break-word}
-
 /* ความคืบหน้าแบบฝึกหัด */
 .pg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:999px;font-size:12px;font-weight:700;line-height:1;vertical-align:1px;flex:none}
 .pg-ok,.pg-full{background:#2e9e5b;color:#fff}
@@ -379,3 +369,82 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .objective[data-progress="skip"] .quiz-done{color:#8a86a3}
 .objective[data-progress="ok"] .obj-label::after,.objective[data-progress="skip"] .obj-label::after{content:"✓ ทำแล้ว";margin-left:4px;padding:1px 8px;border-radius:999px;background:#2e9e5b;font-size:12px}
 .objective[data-progress="skip"] .obj-label::after{content:"↷ ข้ามแล้ว";background:#8a86a3}
+
+/* ===== ฝึกเขียนตอบอัตนัย (essay) — ตรวจเองด้วยเกณฑ์ หรือคัดลอก prompt ให้ AI ตรวจแล้ววางผลคืน ===== */
+.essay-set{border-top:3px solid var(--accent)}
+.essay-set>.obj-label{background:var(--accent-soft);color:var(--accent)}
+.es-how{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 16px;font-size:15px;color:var(--muted);margin:10px 0 18px}
+.es-how ol{margin:4px 0 0;padding-left:22px}
+.essay{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--radius);padding:18px 20px;margin:18px 0}
+.es-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13.5px;margin-bottom:8px}
+.es-head span{border-radius:20px;padding:1px 10px;background:var(--brand-soft);color:var(--brand)}
+.es-head .es-kind{background:var(--accent);color:#fff;font-weight:600}
+.es-head .es-best{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.es-q{font-size:17px;font-weight:600;margin:4px 0 10px;white-space:pre-line}
+.es-plan{font-size:15px;margin:6px 0 10px}
+.es-plan>summary{cursor:pointer;color:var(--brand-2)}
+.es-ans,.es-res{width:100%;min-height:220px;font:inherit;font-size:16px;line-height:1.7;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;resize:vertical}
+.es-res{min-height:130px;background:#f7f9ff}
+.es-ans:focus,.es-res:focus{outline:2px solid var(--brand-2);border-color:transparent}
+.es-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:4px 2px 8px}
+.es-actions{display:flex;gap:8px;flex-wrap:wrap}
+.es-actions .qbtn{font-size:14.5px;padding:6px 14px}
+.es-actions .qbtn.main{background:var(--brand);color:#fff;border-color:var(--brand)}
+.es-panel{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--brand-soft)}
+.es-panel h5{margin:0 0 6px;font-size:15px}
+.es-panel .note{font-size:14px}
+.es-prompt{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.es-rubric{margin:4px 0 10px;padding-left:22px}
+.es-rubric li{margin:3px 0}
+.es-rubric li .pt{display:inline-block;min-width:44px;font-weight:700;color:var(--accent)}
+.es-self-row{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:15px}
+.es-self-row input{width:62px;font:inherit;padding:2px 6px;border:1px solid var(--line);border-radius:6px}
+.es-model{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:15.5px}
+.es-model p{margin:6px 0}
+.es-out{margin-top:10px}
+.es-score{font-size:22px;font-weight:700;color:var(--ok)}
+.es-score.low{color:var(--bad)}
+.es-items{margin:6px 0;padding-left:20px;font-size:14.5px}
+.es-fb{white-space:pre-line;font-size:14.5px;background:#fff;border-radius:8px;padding:8px 12px;border:1px solid var(--line);max-height:320px;overflow:auto}
+.es-err{color:var(--bad);font-weight:600}
+.es-hist{font-size:13px;color:var(--muted);margin-top:6px}
+/* ข้อสอบเสมือนจริง: ส่วนอัตนัย */
+.mk-part-h{margin:34px 0 6px;padding:8px 14px;background:var(--accent-soft);color:var(--accent);border-radius:10px;font-weight:700}
+.mk-essay .es-ans{min-height:300px}
+.mk-nav a.es{border-color:var(--accent)}
+.mk-tot{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.mk-tot .part{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-size:15px}
+.mk-tot .part b{font-size:20px}
+@media (max-width:900px){.essay{padding:14px 14px}.es-ans{min-height:340px}.es-self-row{flex-direction:column;gap:2px}.es-self-row input{width:90px}.main{padding-bottom:110px}}
+@media print{.es-actions,.es-panel{display:none}}
+.mk-focus{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0}
+.mk-focus input{display:block;width:100%;max-width:360px;font:inherit;padding:6px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px}
+/* อัตนัยแบบแถบพับในวัตถุประสงค์ */
+.essays{margin-top:22px;padding-top:14px;border-top:2px dashed var(--accent-soft)}
+.es-group-h{font-weight:700;color:var(--accent);margin-bottom:8px}
+.es-group-h span{font-weight:400;font-size:14px;color:var(--muted)}
+details.essay{padding:0;margin:10px 0}
+details.essay>summary{list-style:none;cursor:pointer;padding:12px 16px;margin:0;font-size:15.5px}
+details.essay>summary::-webkit-details-marker{display:none}
+details.essay>summary::before{content:"▸";color:var(--accent);font-weight:700;margin-right:2px}
+details.essay[open]>summary::before{content:"▾"}
+details.essay>summary .es-title{background:none;color:var(--ink);font-weight:600;padding:0 4px;font-size:16px}
+details.essay[open]>summary{border-bottom:1px solid var(--line)}
+details.essay>:not(summary){margin-left:16px;margin-right:16px}
+details.essay>.es-q{margin-top:12px}
+details.essay>:last-child{margin-bottom:16px}
+details.es-how{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:6px 14px;font-size:15px;color:var(--muted);margin:0 0 10px}
+details.es-how>summary{cursor:pointer;color:var(--brand-2)}
+details.essay>textarea.es-ans{width:calc(100% - 32px);display:block}
+
+/* มือถือจอแคบ: ปุ่มสารบัญเล็กและโปร่งขึ้น ไม่บังข้อความในกรอบ */
+@media (max-width:420px){.menu-btn{padding:7px 12px;font-size:.82em;opacity:.82;bottom:12px;right:10px}.menu-btn:active,.menu-btn:focus{opacity:1}main{padding-bottom:64px}}
+
+/* ---------- 40101: ส่วนเสริมเฉพาะวิชา ---------- */
+@media (max-width:900px){
+  .menu-btn{transition:transform .25s ease,opacity .25s ease}
+  body.menu-hidden:not(.nav-open) .menu-btn{transform:translateY(90px);opacity:0;pointer-events:none}
+}
+/* ✎ หมายเหตุแก้ไข (fix) — บรรทัดที่มาของข้อมูลที่ค้นยืนยัน */
+.map-note .src{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.map-note .src a{word-break:break-word}

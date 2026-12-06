@@ -192,7 +192,7 @@ function renderSidebar() {
       <div class="code">ชุดวิชา ${esc(COURSE.code)}</div>
       <div class="name">${esc(COURSE.name)}</div>
       <div class="sub">สรุปรายตอน · แนวคิดหลัก · รายละเอียด · MCQ</div></a>
-    <a class="side-mock${document.body.dataset.page === "mock" ? " current" : ""}" href="mock.html">📝 ข้อสอบเสมือนจริง 100 ข้อ</a>
+    <a class="side-mock${document.body.dataset.page === "mock" ? " current" : ""}" href="mock.html">📝 ข้อสอบเสมือนจริง</a>
     <nav class="side-units">`;
   for (const u of COURSE.units) {
     const has = u.parts.some(p => p.file);
@@ -237,7 +237,7 @@ function renderSidebar() {
     const btn = document.querySelector(".menu-btn");
     if (btn) btn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
     side.addEventListener("click", e => { if (e.target.closest("a")) document.body.classList.remove("nav-open"); });
-    // mobile: hide the menu button while scrolling down, show it again when scrolling up
+  // mobile: hide the menu button while scrolling down, show it again when scrolling up
     let lastY = window.scrollY, ticking = false;
     window.addEventListener("scroll", () => {
       if (ticking) return;
@@ -399,8 +399,221 @@ function labelTableCells() {
   });
 }
 
+/* ===================== ฝึกเขียนตอบอัตนัย (essay) =====================
+   markup (สร้างด้วย gen.py essay()):
+   <div class="essay" id="e1" data-max="20" data-kind="วินิจฉัย">
+     <div class="es-head">…</div> <div class="es-q">โจทย์</div> <details class="es-plan">…</details>
+     <div class="es-key" hidden> <ol class="es-rubric"><li data-pt="4">เกณฑ์</li>…</ol> <div class="es-model">แนวตอบ</div> </div>
+   </div>
+   วิธีตรวจ 2 ทาง: (1) ตรวจเองตามเกณฑ์  (2) คัดลอก prompt → วางใน AI ตัวไหนก็ได้ → คัดลอกผลตรวจกลับมาวาง → ระบบอ่านคะแนนและบันทึก
+   เก็บใน localStorage "es-<รหัสวิชา>": { "<หน้า>.<id>": { ans, runs:[{at, score, max, via}] } }
+   ESSAY.prompt()/ESSAY.parse() ใช้ร่วมกับ mock.html */
+const ESSAY = (() => {
+  const SKEY = () => "es-" + COURSE.code;
+  const load = () => { try { return JSON.parse(localStorage.getItem(SKEY())) || {}; } catch (e) { return {}; } };
+  const save = d => { try { localStorage.setItem(SKEY(), JSON.stringify(d)); } catch (e) {} };
+  const thaiDigits = s => String(s).replace(/[๐-๙]/g, d => "๐๑๒๓๔๕๖๗๘๙".indexOf(d));
+  const txt = html => { const d = document.createElement("div"); d.innerHTML = html; d.querySelectorAll("br").forEach(b => b.replaceWith("\n")); d.querySelectorAll("p,li,div,tr").forEach(b => b.append("\n")); return d.textContent.replace(/\n{3,}/g, "\n\n").trim(); };
+
+  /* ข้อมูลโจทย์: {id, q, kind, max, rubric:[{t, pt}], model, part} */
+  function fromEl(el) {
+    const part = document.body.dataset.part || "";
+    return {
+      id: (location.pathname.split("/").pop() || "").replace(/\.html$/, "") + "." + el.id,
+      part, kind: el.dataset.kind || "", max: +el.dataset.max || 20,
+      q: el.querySelector(".es-q").innerHTML,
+      rubric: [...el.querySelectorAll(".es-rubric li")].map(li => { const c = li.cloneNode(true); c.querySelectorAll(".pt").forEach(x => x.remove()); return { t: c.innerHTML.trim(), pt: +li.dataset.pt }; }),
+      model: (el.querySelector(".es-model") || {}).innerHTML || ""
+    };
+  }
+
+  const RULES = `## หลักการตรวจ
+- ให้คะแนนตามเกณฑ์ทีละข้อ จากสิ่งที่นักศึกษาเขียนไว้จริงเท่านั้น ห้ามเดาเจตนาหรือเติมให้
+- ถ้อยคำต่างจากแนวตอบได้ ถ้าสาระถูกต้องครบให้เต็มข้อนั้น · ถูกบางส่วนให้บางส่วน (ละเอียดได้ถึง 0.5 คะแนน)
+- ข้อ "วินิจฉัย" ต้องมีครบ 3 ส่วน: (1) หลักกฎหมาย (2) ปรับข้อเท็จจริงเข้ากับหลัก (3) ธงคำตอบที่ชัดเจน — ถ้ามีแต่ธงโดยไม่มีหลักกฎหมาย/เหตุผล ให้ไม่เกินครึ่งของเกณฑ์ข้อนั้น
+- ข้อ "อธิบาย" ให้ดูความครบถ้วนของประเด็น จำนวนข้อในรายการ ศัพท์เฉพาะ และตัวอย่าง
+- หลักกฎหมายหรือข้อเท็จจริงที่ผิด ให้หักคะแนนและระบุว่าผิดอย่างไร · ยึดเนื้อหาตามเอกสารการสอนชุดวิชา (แนวตอบที่ให้ไว้) เป็นหลัก
+- ถ้านักศึกษาแนบรูปคำตอบที่เขียนด้วยลายมือมา ให้ถอดข้อความจากรูปก่อน แล้วตรวจข้อความนั้นแทนช่องคำตอบ (ลายมือที่อ่านไม่ออกให้ระบุ)
+- คำตอบว่างหรือไม่เกี่ยวกับคำถาม = 0`;
+
+  function block(e, ans, n) {
+    const head = n ? `[ข้อ ${n}] ` : "";
+    return `## ${head}คำถาม (${e.max} คะแนน · ประเภท: ${e.kind || "-"})
+${txt(e.q)}
+
+## ${head}เกณฑ์ให้คะแนน (รวม ${e.max} คะแนน)
+${e.rubric.map((r, i) => `เกณฑ์ ${i + 1} [${r.pt} คะแนน] ${txt(r.t)}`).join("\n")}
+
+## ${head}แนวตอบ (ใช้อ้างอิง ไม่ต้องใช้ถ้อยคำตรงกัน)
+${txt(e.model)}
+
+## ${head}คำตอบของนักศึกษา
+<<<
+${(ans || "").trim() || "(ไม่ได้พิมพ์คำตอบ — ถ้ามีรูปลายมือแนบมา ให้ตรวจจากรูป)"}
+>>>`;
+  }
+  const FORMAT = (e) => `คะแนนรวม: X/${e.max}
+${e.rubric.map((r, i) => `เกณฑ์ ${i + 1}: x/${r.pt} — เหตุผลสั้น ๆ`).join("\n")}
+จุดที่ทำได้ดี: …
+สิ่งที่ขาดหรือผิด: …
+คำแนะนำเพื่อให้ได้คะแนนเต็ม: …
+ตัวอย่างข้อความที่ควรเขียนเพิ่ม: (2–4 ประโยค)`;
+
+  function prompt(e, ans) {
+    return `คุณคือผู้ตรวจข้อสอบอัตนัยชุดวิชา ${COURSE.code} ${COURSE.name} ของมหาวิทยาลัยสุโขทัยธรรมาธิราช (มสธ.) ตรวจคำตอบของนักศึกษาข้อต่อไปนี้อย่างเคร่งครัดแต่เป็นธรรม เหมือนการตรวจข้อสอบจริง
+
+${block(e, ans)}
+
+${RULES}
+
+## รูปแบบผลตรวจ (ตอบเป็นภาษาไทยตามรูปแบบนี้เท่านั้น บรรทัดแรกต้องเป็น "คะแนนรวม:")
+${FORMAT(e)}`;
+  }
+  function promptMany(list) {   // list: [{e, ans}]
+    const tot = list.reduce((a, x) => a + x.e.max, 0);
+    return `คุณคือผู้ตรวจข้อสอบอัตนัยชุดวิชา ${COURSE.code} ${COURSE.name} ของมหาวิทยาลัยสุโขทัยธรรมาธิราช (มสธ.) ข้อสอบชุดนี้มีอัตนัย ${list.length} ข้อ รวม ${tot} คะแนน ตรวจทีละข้ออย่างเคร่งครัดแต่เป็นธรรม เหมือนการตรวจข้อสอบจริง
+
+${list.map((x, i) => block(x.e, x.ans, i + 1)).join("\n\n---\n\n")}
+
+${RULES}
+
+## รูปแบบผลตรวจ (ภาษาไทย ตามรูปแบบนี้เท่านั้น แยกทีละข้อ ขึ้นต้นแต่ละข้อด้วย [ข้อ n])
+${list.map((x, i) => `[ข้อ ${i + 1}]\n${FORMAT(x.e)}`).join("\n\n")}
+
+คะแนนอัตนัยรวม: Y/${tot}`;
+  }
+
+  /* อ่านผลตรวจที่วางกลับมา → {score, max, items:[{n, got, of, why}], text} หรือ {error} */
+  function parse(raw, e) {
+    const s = thaiDigits(raw || "").replace(/\r/g, "");
+    const m = s.match(/คะแนนรวม\s*[:：]?\s*\**\s*([\d.]+)\s*\/\s*([\d.]+)/);
+    const items = [...s.matchAll(/เกณฑ์\s*(\d+)\s*\**\s*[:：]\s*\**\s*([\d.]+)\s*\/\s*([\d.]+)\s*\**\s*[—–\-:]?\s*(.*)/g)]
+      .map(x => ({ n: +x[1], got: +x[2], of: +x[3], why: x[4].trim() }));
+    let score = m ? +m[1] : NaN, max = m ? +m[2] : e.max;
+    if (isNaN(score) && items.length) score = items.reduce((a, x) => a + x.got, 0);
+    if (isNaN(score)) return { error: 'ไม่พบบรรทัด "คะแนนรวม: X/' + e.max + '" — ตรวจว่าวางผลตรวจครบ หรือแก้ตัวเลขเองแล้วกดบันทึกอีกครั้ง' };
+    const sum = items.reduce((a, x) => a + x.got, 0);
+    const warn = items.length && Math.abs(sum - score) > 0.01 ? `ผลรวมรายเกณฑ์ (${sum}) ไม่เท่ากับคะแนนรวม (${score}) — ใช้คะแนนรวม` : "";
+    if (max !== e.max) score = Math.round(score / max * e.max * 2) / 2;
+    score = Math.max(0, Math.min(e.max, score));
+    return { score, max: e.max, items, warn, text: raw.trim() };
+  }
+  /* แยกผลตรวจหลายข้อจากบล็อก [ข้อ n] */
+  function parseMany(raw, list) {
+    const s = thaiDigits(raw || "");
+    const parts = s.split(/\[\s*ข้อ\s*(\d+)\s*\]/);
+    const out = list.map(() => null);
+    for (let i = 1; i < parts.length; i += 2) { const k = +parts[i] - 1; if (list[k]) out[k] = parse(parts[i + 1], list[k].e); }
+    return out;
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (err) {
+      const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} t.remove(); return ok;
+    }
+  }
+  const esc2 = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function resultHTML(r) {
+    if (r.error) return `<p class="es-err">${r.error}</p>`;
+    return `<div class="es-score${r.score < r.max * 0.5 ? " low" : ""}">${r.score} / ${r.max} คะแนน</div>
+      ${r.warn ? `<p class="note">${r.warn}</p>` : ""}
+      ${r.items.length ? `<ul class="es-items">${r.items.map(x => `<li><b>เกณฑ์ ${x.n}: ${x.got}/${x.of}</b> ${esc2(x.why)}</li>`).join("")}</ul>` : ""}
+      ${r.text ? `<details><summary>ความเห็นผู้ตรวจทั้งหมด</summary><div class="es-fb">${esc2(r.text)}</div></details>` : ""}`;
+  }
+
+  /* ---------- UI ของแต่ละข้อ (ใช้ทั้งหน้าตอนและ mock) ----------
+     opts: { getAns, setAns, onScore(r, via), key:boolean(แสดงปุ่มแนวตอบ) } */
+  function mountGrader(box, e, opts) {
+    box.insertAdjacentHTML("beforeend", `
+      <div class="es-actions">
+        <button class="qbtn main" data-act="ai">📋 คัดลอก prompt ให้ AI ตรวจ</button>
+        <button class="qbtn" data-act="self">✓ ตรวจเอง · ดูเกณฑ์และแนวตอบ</button>
+        ${opts.key ? `<button class="qbtn" data-act="key">ดูเกณฑ์และแนวตอบ</button>` : ""}
+      </div>
+      <div class="es-panel es-ai" hidden>
+        <h5>ให้ AI ตรวจ</h5>
+        <p class="note es-copied"></p>
+        <ol class="note"><li>เปิดแชต AI (เช่น Claude) แล้ว <b>วาง</b> prompt ที่คัดลอกไป</li><li>คัดลอกคำตอบของ AI ทั้งหมด มาวางในช่องด้านล่าง แล้วกด “บันทึกคะแนน”</li></ol>
+        <details><summary>ดู/คัดลอก prompt เอง (ถ้าปุ่มคัดลอกไม่ทำงาน)</summary><textarea class="es-prompt" readonly></textarea></details>
+        <textarea class="es-res" placeholder="วางผลตรวจจาก AI ที่นี่ (ต้องมีบรรทัด “คะแนนรวม: X/${e.max}”)"></textarea>
+        <div class="es-actions"><button class="qbtn main" data-act="parse">บันทึกคะแนน</button></div>
+        <div class="es-out"></div>
+      </div>
+      <div class="es-panel es-self" hidden>
+        <h5>ตรวจเองตามเกณฑ์ — ใส่คะแนนที่คิดว่าได้แต่ละข้อ</h5>
+        ${e.rubric.map((r, i) => `<div class="es-self-row"><input type="number" min="0" max="${r.pt}" step="0.5" data-i="${i}" value="0"><span><b>/${r.pt}</b> ${r.t}</span></div>`).join("")}
+        <div class="es-actions"><button class="qbtn main" data-act="selfsave">บันทึกคะแนนตรวจเอง</button> <span class="es-selfsum note"></span></div>
+        <details open><summary>แนวตอบ</summary><div class="es-model">${e.model}</div></details>
+      </div>`);
+    const $ = s => box.querySelector(s);
+    box.addEventListener("click", async ev => {
+      const act = ev.target.dataset && ev.target.dataset.act; if (!act) return;
+      if (act === "ai") {
+        if (!opts.getAns().trim() && !confirm("ยังไม่ได้เขียนคำตอบในช่อง — ถ้าจะแนบรูปคำตอบที่เขียนด้วยมือในแชต AI กด OK")) return;
+        const p = prompt(e, opts.getAns());
+        $(".es-prompt").value = p;
+        const ok = await copy(p);
+        $(".es-copied").innerHTML = ok ? "✓ คัดลอก prompt แล้ว (" + p.length.toLocaleString() + " ตัวอักษร)" : "คัดลอกอัตโนมัติไม่ได้ — เปิด “ดู/คัดลอก prompt เอง” ด้านล่าง";
+        $(".es-ai").hidden = false; $(".es-self").hidden = true;
+      }
+      if (act === "self") {
+        if (!opts.getAns().trim() && !confirm("ยังไม่ได้เขียนคำตอบ — เปิดเกณฑ์และแนวตอบเลยหรือไม่?")) return;
+        $(".es-self").hidden = !$(".es-self").hidden; $(".es-ai").hidden = true;
+      }
+      if (act === "key") {
+        const k = box.closest(".essay").querySelector(".es-key");
+        if (k.hidden && !opts.getAns().trim() && !confirm("ยังไม่ได้เขียนคำตอบ — ดูเกณฑ์และแนวตอบเลยหรือไม่?")) return;
+        k.hidden = !k.hidden;
+      }
+      if (act === "parse") {
+        const r = parse($(".es-res").value, e);
+        $(".es-out").innerHTML = resultHTML(r);
+        if (!r.error) opts.onScore(r, "AI");
+      }
+      if (act === "selfsave") {
+        const items = [...box.querySelectorAll(".es-self input")].map((inp, i) => ({ n: i + 1, got: Math.max(0, Math.min(e.rubric[i].pt, +inp.value || 0)), of: e.rubric[i].pt, why: "ตรวจเอง" }));
+        const r = { score: items.reduce((a, x) => a + x.got, 0), max: e.max, items, text: "" };
+        $(".es-selfsum").textContent = `ได้ ${r.score}/${e.max} — บันทึกแล้ว`;
+        opts.onScore(r, "ตรวจเอง");
+      }
+    });
+  }
+
+  function initPage() {
+    if (document.body.dataset.page === "mock") return;   // mock.html จัดการอัตนัยเอง
+    const els = [...document.querySelectorAll("details.essay[id]")];
+    if (!els.length) return;
+    els.forEach(el => {
+      const e = fromEl(el), db = load(), rec = db[e.id] || { ans: "", runs: [] };
+      el.insertAdjacentHTML("beforeend", `<textarea class="es-ans" placeholder="พิมพ์คำตอบที่นี่ (บันทึกอัตโนมัติ) — หรือเขียนลงกระดาษเหมือนสอบจริง แล้วถ่ายรูปแนบในแชต AI ตอนวาง prompt"></textarea>
+        <div class="es-meta"><span class="es-count"></span><span class="es-hist"></span></div><div class="es-grader"></div>`);
+      const ta = el.querySelector(".es-ans"); ta.value = rec.ans || "";
+      const head = el.querySelector(".es-head");
+      const paint = () => {
+        const r = load()[e.id] || { runs: [] };
+        el.querySelector(".es-count").textContent = ta.value.trim().length.toLocaleString() + " ตัวอักษร";
+        const best = r.runs.length ? Math.max(...r.runs.map(x => x.score)) : null;
+        let b = head.querySelector(".es-best"); if (!b) { b = document.createElement("span"); b.className = "es-best"; head.append(b); }
+        b.hidden = best === null; b.textContent = best === null ? "" : `ดีที่สุด ${best}/${e.max}`;
+        el.querySelector(".es-hist").textContent = r.runs.length ? "ตรวจแล้ว " + r.runs.length + " ครั้ง · ล่าสุด " + r.runs[r.runs.length - 1].score + "/" + e.max + " (" + r.runs[r.runs.length - 1].via + ")" : "";
+      };
+      let t = null;
+      ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { const d = load(); d[e.id] = { ...(d[e.id] || { runs: [] }), ans: ta.value }; save(d); }, 400); paint(); });
+      mountGrader(el.querySelector(".es-grader"), e, {
+        key: false, getAns: () => ta.value,
+        onScore: (r, via) => { const d = load(); const x = d[e.id] || { ans: ta.value, runs: [] }; x.ans = ta.value; x.runs = (x.runs || []).concat([{ at: Date.now(), score: r.score, max: e.max, via }]).slice(-20); d[e.id] = x; save(d); paint(); }
+      });
+      paint();
+    });
+    const openHash = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.matches("details.essay")) { t.open = true; t.scrollIntoView(); } };
+    window.addEventListener("hashchange", openHash); openHash();
+  }
+  return { prompt, promptMany, parse, parseMany, copy, mountGrader, resultHTML, initPage, txt };
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
-  renderSidebar(); renderUnitCards(); initQuizzes(); labelTableCells();
+  renderSidebar(); renderUnitCards(); initQuizzes(); labelTableCells(); ESSAY.initPage();
   // บนจอเล็ก พับแผนผังความคิดไว้ก่อน (แตะเพื่อเปิด)
   if (window.matchMedia("(max-width:900px)").matches)
     document.querySelectorAll("details.mindmap-wrap").forEach(d => d.removeAttribute("open"));
