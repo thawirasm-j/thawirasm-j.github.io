@@ -359,8 +359,11 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 .pg-part{background:rgba(46,158,91,.18);color:#2e9e5b;font-variant-numeric:tabular-nums}
 .sidebar .pg-part{background:rgba(120,220,160,.2);color:#9ee6b8}
 .side-unit summary .pg{margin-left:auto}
-.side-parts a,.side-toc a{position:relative}
-.side-parts a .pg,.side-toc a .pg{float:right;margin-top:1px}
+/* ป้ายอยู่คอลัมน์ขวาของลิงก์ กึ่งกลางแนวตั้ง แม้ชื่อจะขึ้นสองบรรทัด */
+.side-parts a,.side-toc a{display:flex;align-items:center;gap:8px}
+.side-parts a .p-t,.side-toc a .p-t{flex:1;min-width:0}
+.side-parts a .pg,.side-toc a .pg{margin-left:0}
+.side-unit summary .pg{align-self:center}
 .side-parts a.current .pg-part{background:rgba(46,158,91,.15);color:#2e9e5b}
 .legend-sub{font-size:12px;opacity:.75}
 .unit-card a{align-items:center}

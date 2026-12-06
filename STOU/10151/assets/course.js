@@ -134,9 +134,9 @@ function renderSidebar() {
       for (const p of u.parts) {
         if (p.file) {
           const isCur = p.id === current;
-          html += `<li><a href="${esc(p.file)}"${isCur ? ' class="current"' : ""}><span class="p-id">${p.id}</span>${esc(p.title)}${partMark(prog, p.id)}</a>`;
+          html += `<li><a href="${esc(p.file)}"${isCur ? ' class="current"' : ""}><span class="p-t"><span class="p-id">${p.id}</span>${esc(p.title)}</span>${partMark(prog, p.id)}</a>`;
           if (isCur && toc.length) {
-            html += `<ul class="side-toc">` + toc.map(t => `<li><a href="#${t.id}">${esc(t.label)}${objMark(curObj[t.id])}</a></li>`).join("") + `</ul>`;
+            html += `<ul class="side-toc">` + toc.map(t => `<li><a href="#${t.id}"><span class="p-t">${esc(t.label)}</span>${objMark(curObj[t.id])}</a></li>`).join("") + `</ul>`;
           }
           html += `</li>`;
         } else {
