@@ -43,7 +43,7 @@
 <section id="v-exam" hidden>
   <div class="mk-bar">
     <div class="mk-timer" id="timer">3:00:00</div>
-    <div class="mk-count"><span id="answered">0</span>/100 ข้อ</div>
+    <div class="mk-count"><span id="answered">0</span>/<span id="total">100</span> ข้อ</div>
     <button class="mk-btn small" id="btn-nav">ผัง<span class="mk-long">ข้อสอบ</span></button>
     <button class="mk-btn small primary" id="btn-submit">ส่ง<span class="mk-long">ข้อสอบ</span></button>
   </div>
@@ -76,6 +76,10 @@
 <script src="assets/bank.js"></script>
 <script>
 (() => {
+  if (typeof BANK === "undefined" || !BANK.length) {
+    document.getElementById("v-start").innerHTML = '<h1>ข้อสอบเสมือนจริง</h1><p class="note">ยังไม่มีคลังโจทย์ — รัน <code>scripts/build_bank.py &lt;โฟลเดอร์วิชา&gt;</code> เพื่อสร้าง assets/bank.js</p>';
+    return;
+  }
   const N = 100, PER_MIN = 6, PER_MAX = 8, OBJ_MAX = 2, DURATION = 3 * 60 * 60 * 1000;
   const K = ["ก", "ข", "ค", "ง", "จ"];
   const P = "mock-" + COURSE.code + "-";
@@ -96,9 +100,12 @@
 
   /* ---------- สุ่มข้อสอบ ---------- */
   function quotas(units) {
-    // จำนวนข้อต่อหน่วย 6–8 รวมเป็น 100
-    let q = units.map(() => PER_MIN), left = N - PER_MIN * units.length;
-    while (left > 0) { const i = rnd(units.length); if (q[i] < PER_MAX) { q[i]++; left--; } }
+    // จำนวนข้อต่อหน่วย 6–8 รวมเป็น 100 (ถ้าคลังโจทย์ยังไม่ครบทุกหน่วย จะออกเท่าที่ออกได้)
+    const cap = units.map(u => Math.min(PER_MAX, BANK.filter(o => o.u === u).reduce((a, o) => a + Math.min(OBJ_MAX, o.qs.length), 0)));
+    const total = Math.min(N, cap.reduce((a, b) => a + b, 0));
+    let q = cap.map(c => Math.min(PER_MIN, c)), left = total - q.reduce((a, b) => a + b, 0);
+    while (left > 0) { const i = rnd(units.length); if (q[i] < cap[i]) { q[i]++; left--; } }
+    while (left < 0) { const i = rnd(units.length); if (q[i] > 0) { q[i]--; left++; } }
     return q;
   }
   function build(fresh) {
@@ -130,14 +137,14 @@
     $("btn-resume").hidden = !store.get("cur", null);
     const h = store.get("history", []);
     $("history").innerHTML = h.length ? `<h2>ประวัติการสอบ</h2><table class="t keep"><tr><th>วันที่</th><th>คะแนน</th><th>ผล</th><th>เวลาที่ใช้</th></tr>` +
-      h.slice().reverse().slice(0, 20).map(r => `<tr><td>${new Date(r.at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}</td><td>${r.score}/100</td><td><span class="mk-g ${r.g}">${r.g}</span></td><td>${fmt(r.used)}</td></tr>`).join("") + `</table>` : "";
+      h.slice().reverse().slice(0, 20).map(r => `<tr><td>${new Date(r.at).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}</td><td>${r.score}/${r.n || 100}</td><td><span class="mk-g ${r.g}">${r.g}</span></td><td>${fmt(r.used)}</td></tr>`).join("") + `</table>` : "";
   }
   function show(id) { ["v-start", "v-exam", "v-result"].forEach(v => $(v).hidden = v !== id); document.body.classList.toggle("mk-exam-on", id === "v-exam"); window.scrollTo(0, 0); }
 
   /* ---------- ระหว่างสอบ ---------- */
   let cur = null, tick = null;
   function startExam(c) {
-    cur = c; store.set("cur", cur); show("v-exam");
+    cur = c; store.set("cur", cur); show("v-exam"); $("total").textContent = cur.ids.length;
     $("paper").innerHTML = cur.ids.map((id, i) => {
       const q = Q[id];
       return `<div class="q mk-q" id="q${i}" data-i="${i}"><p class="q-text"><span class="qn">${i + 1}.</span>${q.s}</p>
@@ -184,7 +191,7 @@
     window.scrollTo({ top: q.getBoundingClientRect().top + window.scrollY - bar - 8, behavior: "instant" });
   });
   function trySubmit() {
-    const blank = N - Object.keys(cur.ans).length, fl = Object.keys(cur.flag).length;
+    const blank = cur.ids.length - Object.keys(cur.ans).length, fl = Object.keys(cur.flag).length;
     const msg = (blank ? `ยังไม่ได้ตอบ ${blank} ข้อ\n` : "") + (fl ? `มีข้อที่ทำเครื่องหมายไว้ ${fl} ข้อ\n` : "") + "ยืนยันส่งข้อสอบ?";
     if (confirm(msg)) submit(false);
   }
@@ -196,17 +203,17 @@
     const used = Math.min(Date.now(), cur.end) - cur.start;
     const res = { ...cur, used, timeout, at: Date.now() };
     res.score = res.ids.reduce((s, id, i) => s + (res.ans[i] === Q[id].a ? 1 : 0), 0);
-    res.g = grade(res.score);
-    const h = store.get("history", []); h.push({ at: res.at, score: res.score, g: res.g, used }); store.set("history", h.slice(-50));
+    res.g = grade(Math.round(100 * res.score / res.ids.length));
+    const h = store.get("history", []); h.push({ at: res.at, score: res.score, n: res.ids.length, g: res.g, used }); store.set("history", h.slice(-50));
     const seen = store.get("seen", {}); res.ids.forEach(id => seen[id] = (seen[id] || 0) + 1); store.set("seen", seen);
     store.set("last", res); store.del("cur"); cur = null;
     showResult(res);
   }
   function showResult(r) {
     show("v-result");
-    $("score").innerHTML = `<div class="mk-big"><b>${r.score}</b><span>/100</span></div>
+    $("score").innerHTML = `<div class="mk-big"><b>${r.score}</b><span>/${r.ids.length}</span></div>
       <div><span class="mk-g big ${r.g}">${r.g}</span> <b>${gradeText[r.g]}</b><br>
-      <span class="note">เวลาที่ใช้ ${fmt(r.used)}${r.timeout ? " · หมดเวลา ระบบส่งข้อสอบอัตโนมัติ" : ""} · ไม่ได้ตอบ ${N - Object.keys(r.ans).length} ข้อ</span></div>`;
+      <span class="note">เวลาที่ใช้ ${fmt(r.used)}${r.timeout ? " · หมดเวลา ระบบส่งข้อสอบอัตโนมัติ" : ""} · ไม่ได้ตอบ ${r.ids.length - Object.keys(r.ans).length} ข้อ${r.ids.length < N ? " · คลังโจทย์ยังไม่ครบทุกหน่วย ชุดนี้จึงมี " + r.ids.length + " ข้อ (ตัดเกรดจากร้อยละ)" : ""}</span></div>`;
     const by = {};
     r.ids.forEach((id, i) => { const u = Q[id].u; by[u] = by[u] || { n: 0, ok: 0 }; by[u].n++; if (r.ans[i] === Q[id].a) by[u].ok++; });
     $("by-unit").innerHTML = `<table class="t keep mk-units"><tr><th>หน่วย</th><th>ถูก</th><th></th></tr>` +
