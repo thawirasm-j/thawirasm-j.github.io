@@ -442,3 +442,27 @@ details.essay>textarea.es-ans{width:calc(100% - 32px);display:block}
 
 /* มือถือจอแคบ: ปุ่มสารบัญเล็กและโปร่งขึ้น ไม่บังข้อความในกรอบ */
 @media (max-width:420px){.menu-btn{padding:7px 12px;font-size:.82em;opacity:.82;bottom:12px;right:10px}.menu-btn:active,.menu-btn:focus{opacity:1}main{padding-bottom:64px}}
+
+/* ===== ประเด็นย่อยขึ้นบรรทัดใหม่ (gen.bullets) ===== */
+ul.cl{margin:4px 0;padding-left:20px}
+ul.cl>li{margin:2px 0}
+td>ul.cl{margin:0;padding-left:16px}
+ul.cl.note{padding-left:22px}
+.map-note ul.cl{margin-top:4px}
+
+/* ===== แท็กเลขฎีกา (ลิงก์ deka.in.th) ===== */
+a.dk{display:inline-block;white-space:nowrap;font-size:.86em;font-weight:700;line-height:1.35;padding:1px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;text-decoration:none;vertical-align:1px}
+a.dk:hover{background:#3730a3;color:#fff;border-color:#3730a3}
+a.dk::after{content:"↗";font-size:.8em;margin-left:3px;opacity:.7}
+
+/* ===== การ์ดอุทาหรณ์ / ฎีกา (gen.case) ===== */
+.cases{display:grid;gap:10px;margin:8px 0}
+.case{border:1px solid #c7d2fe;border-left:4px solid #4f46e5;border-radius:10px;background:#f8f9ff;padding:8px 12px}
+.cs-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.cs-lab{font-size:12px;font-weight:700;color:#fff;background:#4f46e5;border-radius:6px;padding:1px 8px}
+ul.cs-b{list-style:none;margin:0;padding:0}
+ul.cs-b>li{margin:4px 0;padding-left:0;display:grid;grid-template-columns:104px 1fr;gap:10px;align-items:start}
+.cs-v>ul.cl{margin:2px 0 0}
+.cs-k{font-size:12.5px;font-weight:700;color:#4f46e5;padding-top:2px}
+td .case{padding:6px 9px;margin:4px 0}
+@media (max-width:640px){ul.cs-b>li{display:block}.cs-k{display:block}}
