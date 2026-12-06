@@ -507,7 +507,8 @@ ${list.map((x, i) => `[ข้อ ${i + 1}]\n${FORMAT(x.e)}`).join("\n\n")}
   }
 
   function initPage() {
-    const els = [...document.querySelectorAll(".essay[id]")];
+    if (document.body.dataset.page === "mock") return;   // mock.html จัดการอัตนัยเอง
+    const els = [...document.querySelectorAll("details.essay[id]")];
     if (!els.length) return;
     els.forEach(el => {
       const e = fromEl(el), db = load(), rec = db[e.id] || { ans: "", runs: [] };
@@ -531,6 +532,8 @@ ${list.map((x, i) => `[ข้อ ${i + 1}]\n${FORMAT(x.e)}`).join("\n\n")}
       });
       paint();
     });
+    const openHash = () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t && t.matches("details.essay")) { t.open = true; t.scrollIntoView(); } };
+    window.addEventListener("hashchange", openHash); openHash();
   }
   return { prompt, promptMany, parse, parseMany, copy, mountGrader, resultHTML, initPage, txt };
 })();

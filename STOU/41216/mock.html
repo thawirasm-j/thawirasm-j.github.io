@@ -313,11 +313,11 @@
         <details><summary>ดู/คัดลอก prompt เอง</summary><textarea class="es-prompt" id="es-all-prompt" readonly></textarea></details>
         <textarea class="es-res" id="es-all-res" placeholder="วางผลตรวจทั้งหมดจาก AI (มี [ข้อ 1] [ข้อ 2] … และ “คะแนนรวม:” ของแต่ละข้อ)"></textarea>
         <div class="es-actions"><button class="qbtn main" id="es-all-parse">บันทึกคะแนนทั้งหมด</button></div><div id="es-all-out"></div></div>` +
-      list.map((x, k) => `<div class="essay" id="rv-es${k}"><div class="es-head"><span class="es-kind">อัตนัยข้อ ${k + 1}</span><span>ตอน ${x.e.part}</span><span class="es-best" ${r.egrade[k] ? "" : "hidden"}>${r.egrade[k] ? r.egrade[k].score + "/" + x.e.max + " (" + r.egrade[k].via + ")" : ""}</span></div>
+      list.map((x, k) => `<div class="essay" id="rv-es${k}"><div class="es-head"><span class="es-kind">อัตนัยข้อ ${k + 1}</span><span>${x.e.title || ""} · ตอน ${x.e.part}</span><span class="es-best" ${r.egrade[k] ? "" : "hidden"}>${r.egrade[k] ? r.egrade[k].score + "/" + x.e.max + " (" + r.egrade[k].via + ")" : ""}</span></div>
         <div class="es-q">${x.e.q}</div>
         <details><summary>คำตอบของคุณ (${x.ans.trim().length.toLocaleString()} ตัวอักษร)</summary><div class="es-fb">${x.ans.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) || "(ไม่ได้เขียน)"}</div></details>
         <div class="es-grader"></div><div class="es-out-k">${r.egrade[k] ? ESSAY.resultHTML(r.egrade[k]) : ""}</div>
-        <div class="mk-src">ทบทวน: <a href="${x.e.file}#${x.e.anchor}">ตอน ${x.e.part} · ฝึกอัตนัย</a></div></div>`).join("");
+        <div class="mk-src">ทบทวน: <a href="${x.e.file}#${x.e.anchor}">ตอน ${x.e.part} · วัตถุประสงค์ ${(x.e.obj || "").slice(3)} · ${x.e.title || "ฝึกอัตนัย"}</a></div></div>`).join("");
     const setG = (k, res, via) => {
       r.egrade[k] = { score: res.score, max: res.max, items: res.items || [], text: res.text || "", via };
       saveResult(r); $("score").innerHTML = scoreHTML(r);

@@ -419,3 +419,20 @@ details.mindmap-wrap .c1{color:var(--brand-2)} details.mindmap-wrap .c2{color:va
 @media print{.es-actions,.es-panel{display:none}}
 .mk-focus{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0}
 .mk-focus input{display:block;width:100%;max-width:360px;font:inherit;padding:6px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px}
+/* อัตนัยแบบแถบพับในวัตถุประสงค์ */
+.essays{margin-top:22px;padding-top:14px;border-top:2px dashed var(--accent-soft)}
+.es-group-h{font-weight:700;color:var(--accent);margin-bottom:8px}
+.es-group-h span{font-weight:400;font-size:14px;color:var(--muted)}
+details.essay{padding:0;margin:10px 0}
+details.essay>summary{list-style:none;cursor:pointer;padding:12px 16px;margin:0;font-size:15.5px}
+details.essay>summary::-webkit-details-marker{display:none}
+details.essay>summary::before{content:"▸";color:var(--accent);font-weight:700;margin-right:2px}
+details.essay[open]>summary::before{content:"▾"}
+details.essay>summary .es-title{background:none;color:var(--ink);font-weight:600;padding:0 4px;font-size:16px}
+details.essay[open]>summary{border-bottom:1px solid var(--line)}
+details.essay>:not(summary){margin-left:16px;margin-right:16px}
+details.essay>.es-q{margin-top:12px}
+details.essay>:last-child{margin-bottom:16px}
+details.es-how{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:6px 14px;font-size:15px;color:var(--muted);margin:0 0 10px}
+details.es-how>summary{cursor:pointer;color:var(--brand-2)}
+details.essay>textarea.es-ans{width:calc(100% - 32px);display:block}
