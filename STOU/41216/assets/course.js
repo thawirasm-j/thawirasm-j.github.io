@@ -3,6 +3,7 @@
    เพิ่มตอนใหม่: ใส่ชื่อไฟล์ใน file ของตอนนั้น (เช่น "02-1.html") — แถบนำทางและหน้า index อัปเดตเองทุกหน้า
    ช่อง title ของหน่วย/ตอน ใส่ตาม "แผนการสอนประจำหน่วย" ในหนังสือ · author = ผู้เขียนหน่วย (ถ้ามี) */
 const COURSE = {
+  "method": true,
   "exam": {"mcq": 40, "perMin": 2, "perMax": 3, "objMax": 1, "partMax": 2, "essays": 3, "mcqPt": 1, "minutes": 180, "focus": true},
   "code": "41216",
   "name": "กฎหมายอาญา: ภาคบทบัญญัติทั่วไป ความผิด และลหุโทษ",
@@ -146,6 +147,7 @@ function renderSidebar() {
       <div class="name">${esc(COURSE.name)}</div>
       <div class="sub">สรุปรายตอน · แนวคิดหลัก · รายละเอียด · MCQ</div></a>
     <a class="side-mock${document.body.dataset.page === "mock" ? " current" : ""}" href="mock.html">📝 ข้อสอบเสมือนจริง</a>
+    ${COURSE.method ? `<a class="side-mock${document.body.dataset.page === "method" ? " current" : ""}" href="method.html">🧭 แผนภูมิวิธีคิดวินิจฉัย</a>` : ""}
     <nav class="side-units">`;
   for (const u of COURSE.units) {
     const has = u.parts.some(p => p.file);
@@ -547,3 +549,38 @@ document.addEventListener("DOMContentLoaded", () => {
   if (window.matchMedia("(max-width:900px)").matches)
     document.querySelectorAll("details.mindmap-wrap").forEach(d => d.removeAttribute("open"));
 });
+
+/* ===== แผนภูมิจำแนก (dichotomous key): คลิก "ไปข้อ n" / โหมดฝึกไล่ทีละคำถาม ===== */
+(function () {
+  document.querySelectorAll(".dkey").forEach(function (dk) {
+    var cards = Array.prototype.slice.call(dk.querySelectorAll(".dk-c"));
+    var btn = dk.querySelector(".dk-walk"), pathEl = dk.querySelector(".dk-path");
+    var walking = false, path = [];
+    function card(n) { return dk.querySelector('.dk-c[data-n="' + n + '"]'); }
+    function flash(c) { c.classList.remove("dk-hl"); void c.offsetWidth; c.classList.add("dk-hl"); }
+    function show(n) {
+      cards.forEach(function (c) { c.hidden = walking && c.dataset.n !== String(n); c.classList.remove("dk-done"); });
+      dk.querySelectorAll(".dk-br").forEach(function (b) { b.classList.remove("dk-pick", "dk-off"); });
+      pathEl.innerHTML = path.map(function (p) { return '<span class="dk-step ' + p.cls + '">' + p.n + " " + p.lab + "</span>"; }).join(" → ");
+    }
+    function start() { walking = true; path = []; dk.classList.add("walking"); btn.textContent = "↺ เริ่มใหม่"; show(1); }
+    function stop() { walking = false; path = []; dk.classList.remove("walking"); btn.textContent = "▶ ฝึกไล่ทีละคำถาม"; show(0); }
+    btn.addEventListener("click", function () { if (walking && path.length === 0) stop(); else start(); });
+    btn.addEventListener("dblclick", stop);
+    dk.addEventListener("click", function (e) {
+      var go = e.target.closest(".dk-go");
+      if (go && !walking) { e.preventDefault(); var c = card(go.dataset.go); c.scrollIntoView({ behavior: "smooth", block: "center" }); flash(c); return; }
+      if (!walking) return;
+      var br = e.target.closest(".dk-br"); if (!br) return;
+      e.preventDefault();
+      var c = br.closest(".dk-c"); if (c.classList.contains("dk-done")) return;
+      var yes = br.classList.contains("y");
+      path.push({ n: c.dataset.n, lab: br.querySelector(".dk-lab").textContent, cls: yes ? "y" : "n" });
+      if (br.dataset.go) { show(br.dataset.go); }
+      else {
+        show(-1); c.hidden = false; c.classList.add("dk-done");
+        br.classList.add("dk-pick"); c.querySelectorAll(".dk-br").forEach(function (b) { if (b !== br) b.classList.add("dk-off"); });
+      }
+    });
+  });
+})();
