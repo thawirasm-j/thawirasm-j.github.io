@@ -550,37 +550,44 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("details.mindmap-wrap").forEach(d => d.removeAttribute("open"));
 });
 
-/* ===== แผนภูมิจำแนก (dichotomous key): คลิก "ไปข้อ n" / โหมดฝึกไล่ทีละคำถาม ===== */
+/* ===== แผนภูมิจำแนก (dichotomous chart): ผังกล่อง (.dkf) หรือข้อคู่ · "ไปข้อ n" · โหมดฝึกไล่ทีละคำถาม ===== */
 (function () {
   document.querySelectorAll(".dkey").forEach(function (dk) {
-    var cards = Array.prototype.slice.call(dk.querySelectorAll(".dk-c"));
+    var units = Array.prototype.slice.call(dk.querySelectorAll("[data-n]"));
     var btn = dk.querySelector(".dk-walk"), pathEl = dk.querySelector(".dk-path");
-    var walking = false, path = [];
-    function card(n) { return dk.querySelector('.dk-c[data-n="' + n + '"]'); }
+    var flowMode = dk.classList.contains("dkf");
+    var walking = false, path = [], visited = [];
+    function unit(n) { return dk.querySelector('[data-n="' + n + '"]'); }
     function flash(c) { c.classList.remove("dk-hl"); void c.offsetWidth; c.classList.add("dk-hl"); }
-    function show(n) {
-      cards.forEach(function (c) { c.hidden = walking && c.dataset.n !== String(n); c.classList.remove("dk-done"); });
-      dk.querySelectorAll(".dk-br").forEach(function (b) { b.classList.remove("dk-pick", "dk-off"); });
+    function render() {
+      units.forEach(function (u) {
+        var i = visited.indexOf(u.dataset.n);
+        u.hidden = walking && (i < 0 || (!flowMode && i !== visited.length - 1));
+        u.classList.toggle("dk-cur", walking && i === visited.length - 1 && !u.classList.contains("dk-done"));
+      });
       pathEl.innerHTML = path.map(function (p) { return '<span class="dk-step ' + p.cls + '">' + p.n + " " + p.lab + "</span>"; }).join(" → ");
     }
-    function start() { walking = true; path = []; dk.classList.add("walking"); btn.textContent = "↺ เริ่มใหม่"; show(1); }
-    function stop() { walking = false; path = []; dk.classList.remove("walking"); btn.textContent = "▶ ฝึกไล่ทีละคำถาม"; show(0); }
+    function reset() {
+      path = []; visited = walking ? ["1"] : [];
+      dk.querySelectorAll(".dk-br").forEach(function (b) { b.classList.remove("dk-pick", "dk-off"); });
+      units.forEach(function (u) { u.classList.remove("dk-done"); });
+      render();
+    }
+    function start() { walking = true; dk.classList.add("walking"); btn.textContent = "↺ เริ่มใหม่"; reset(); }
+    function stop() { walking = false; dk.classList.remove("walking"); btn.textContent = "▶ ฝึกไล่ทีละคำถาม"; reset(); }
     btn.addEventListener("click", function () { if (walking && path.length === 0) stop(); else start(); });
-    btn.addEventListener("dblclick", stop);
     dk.addEventListener("click", function (e) {
       var go = e.target.closest(".dk-go");
-      if (go && !walking) { e.preventDefault(); var c = card(go.dataset.go); c.scrollIntoView({ behavior: "smooth", block: "center" }); flash(c); return; }
+      if (go && !walking) { e.preventDefault(); var c = unit(go.dataset.go); c.scrollIntoView({ behavior: "smooth", block: "center" }); flash(c); return; }
       if (!walking) return;
       var br = e.target.closest(".dk-br"); if (!br) return;
       e.preventDefault();
-      var c = br.closest(".dk-c"); if (c.classList.contains("dk-done")) return;
-      var yes = br.classList.contains("y");
-      path.push({ n: c.dataset.n, lab: br.querySelector(".dk-lab").textContent, cls: yes ? "y" : "n" });
-      if (br.dataset.go) { show(br.dataset.go); }
-      else {
-        show(-1); c.hidden = false; c.classList.add("dk-done");
-        br.classList.add("dk-pick"); c.querySelectorAll(".dk-br").forEach(function (b) { if (b !== br) b.classList.add("dk-off"); });
-      }
+      var u = br.closest("[data-n]"); if (u.classList.contains("dk-done") || u.dataset.n !== visited[visited.length - 1]) return;
+      path.push({ n: u.dataset.n, lab: br.querySelector(".dk-lab").textContent, cls: br.classList.contains("y") ? "y" : "n" });
+      u.classList.add("dk-done"); br.classList.add("dk-pick");
+      u.querySelectorAll(".dk-br").forEach(function (b) { if (b !== br) b.classList.add("dk-off"); });
+      if (br.dataset.go) { visited.push(br.dataset.go); render(); var nx = unit(br.dataset.go); if (flowMode) nx.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      else render();
     });
   });
 })();

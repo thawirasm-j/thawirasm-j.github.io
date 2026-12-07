@@ -525,3 +525,59 @@ ol.fl>li:not(:last-child)::before{content:"";position:absolute;left:25px;bottom:
   .fl-x::before{left:-16px;top:-8px;height:24px;width:12px;border-top:0;border-left:2px solid #fca5a5;border-bottom:2px solid #fca5a5;border-radius:0 0 0 6px}
 }
 .cs-path{font-size:.92em;color:#0369a1}
+
+/* ===== แผนภูมิจำแนกแบบผังกล่อง+ลูกศร (.dkf) ===== */
+.dkf{font-size:13px;line-height:1.5}
+.dkf .dk-h{font-size:14.5px}
+.dkf-leg{display:flex;flex-wrap:wrap;gap:6px 10px;margin:2px 0 10px;font-size:11.5px}
+.dkf-leg .lg{display:inline-flex;align-items:center;gap:4px}
+.dkf-leg .lg.y{color:#15803d;font-weight:700}.dkf-leg .lg.n{color:#dc2626;font-weight:700}
+.dkf-leg .lg.ok::before,.dkf-leg .lg.no::before,.dkf-leg .lg.mid::before{content:"";width:12px;height:10px;border-radius:3px;border:1px solid}
+.dkf-leg .lg.ok::before{background:#dcfce7;border-color:#22c55e}.dkf-leg .lg.no::before{background:#fee2e2;border-color:#ef4444}.dkf-leg .lg.mid::before{background:#fef3c7;border-color:#f59e0b}
+.dkf-rows{display:flex;flex-direction:column}
+.dkf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"q s" "d .";column-gap:0;align-items:center}
+.dkf-q{grid-area:q;display:flex;gap:6px;align-items:flex-start;background:#fff;border:2px solid #0284c7;border-radius:8px;padding:6px 8px;font-weight:600;position:relative;z-index:1}
+.dkf .dk-n{width:20px;height:20px;font-size:11.5px}
+.dkf-side{grid-area:s;display:flex;align-items:center;min-width:0}
+.dkf-ar{flex:none;position:relative;width:62px;height:2px;margin:0 2px 0 0;background:currentColor}
+.dkf-ar::after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:8px solid currentColor;border-right:0}
+.dkf-ar .dk-lab{position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap}
+.dkf-side .dk-res{flex:1;min-width:0;margin-left:6px;padding:5px 8px;border-width:1.5px}
+.dkf-down{grid-area:d;display:flex;flex-direction:column;align-items:flex-start;padding-left:26px}
+.dkf-ad{position:relative;display:block;width:2px;height:34px;background:currentColor;margin-left:0}
+.dkf-ad::after{content:"";position:absolute;bottom:-1px;left:-5px;border:6px solid transparent;border-top:8px solid currentColor;border-bottom:0}
+.dkf-ad .dk-lab{position:absolute;left:8px;top:8px;white-space:nowrap}
+.dkf-down.end{padding-bottom:4px}
+.dkf-down.end .dk-res{margin-left:-26px;margin-top:4px;padding:5px 8px;border-width:1.5px;align-self:stretch}
+.dkf .dk-br.y{color:#16a34a}.dkf .dk-br.n{color:#dc2626}
+.dkf .dk-res{color:#1e293b}
+.dkf .dk-lab{font-size:11px;padding:0 7px;border-radius:999px;line-height:17px}
+.dkf .dk-br.y .dk-lab{background:#16a34a;color:#fff}.dkf .dk-br.n .dk-lab{background:#dc2626;color:#fff}
+.dkf .dk-res.ok{background:#f0fdf4;border-color:#22c55e}.dkf .dk-res.no{background:#fef2f2;border-color:#ef4444}.dkf .dk-res.mid{background:#fffbeb;border-color:#f59e0b}
+.dkf .dk-res a.dk{font-size:.9em}
+/* โหมดฝึก */
+.dkf.walking .dk-br{cursor:pointer}
+.dkf.walking .dk-br .dk-res{visibility:hidden}
+.dkf.walking .dk-br.dk-pick .dk-res{visibility:visible;box-shadow:0 0 0 2px currentColor}
+.dkf.walking .dk-br.dk-off{opacity:.25}
+.dkf.walking .dk-cur .dk-lab{box-shadow:0 0 0 3px rgba(2,132,199,.35);animation:dkpulse 1.2s ease-in-out infinite}
+.dkf.walking .dk-cur .dkf-q{border-color:#f59e0b;box-shadow:0 0 0 3px #fde68a}
+.dkf.walking .dkf-row:not(.dk-cur) .dk-br:not(.dk-pick) .dkf-ad,.dkf.walking .dkf-row.dk-done .dk-br.dk-off{opacity:.2}
+.dkf.walking .dkf-row.dk-cur .dkf-down:not(.end) .dkf-ad{height:34px}
+@keyframes dkpulse{50%{transform:scale(1.08)}}
+.dkf-down .dkf-ad .dk-lab{transform-origin:left center}
+.dkf.walking .dkf-row:last-child .dkf-down:not(.end){display:none}
+@media (max-width:640px){
+  .dkf{font-size:12.5px}
+  .dkf-row{grid-template-columns:1fr;grid-template-areas:"q" "s" "d"}
+  .dkf-side{position:relative;padding:6px 0 0 14px}
+  .dkf-side::before{content:"";position:absolute;left:14px;top:0;height:calc(50% + 3px);border-left:2px solid currentColor}
+  .dkf-ar{width:30px;margin-left:0}
+  .dkf-ar .dk-lab{top:-19px;left:22px;font-size:10px;padding:0 5px}
+  .dkf-down{padding-left:26px}
+  .dkf-down.end .dk-res{margin-left:-12px}
+}
+
+.dkey [data-n][hidden]{display:none!important}
+.dkf.walking .dk-br.dk-off .dk-res{display:none}
+.flow{font-size:13px;line-height:1.5}.flow .fl-h{font-size:14.5px}.flow .fl-n{width:20px;height:20px;font-size:11.5px}
