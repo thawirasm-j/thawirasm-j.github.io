@@ -4,6 +4,7 @@
    ช่อง title ของหน่วย/ตอน ใส่ตาม "แผนการสอนประจำหน่วย" ในหนังสือ · author = ผู้เขียนหน่วย (ถ้ามี) */
 const COURSE = {
   "method": true,
+  "law": true,
   "exam": {"mcq": 40, "perMin": 2, "perMax": 3, "objMax": 1, "partMax": 2, "essays": 3, "mcqPt": 1, "minutes": 180, "focus": true},
   "code": "41216",
   "name": "กฎหมายอาญา: ภาคบทบัญญัติทั่วไป ความผิด และลหุโทษ",
@@ -58,13 +59,23 @@ const COURSE = {
     },
     {
       "no": 4,
-      "title": "",
-      "parts": []
+      "title": "เหตุยกเว้นความผิด เหตุยกเว้นโทษ เหตุลดโทษ",
+      "author": "รองศาสตราจารย์จิตรา เพียรล้ำเลิศ",
+      "parts": [
+        {"id": "4.1", "title": "เหตุยกเว้นความผิด", "file": "04-1.html"},
+        {"id": "4.2", "title": "เหตุยกเว้นโทษ", "file": "04-2.html"},
+        {"id": "4.3", "title": "เหตุลดโทษ", "file": "04-3.html"}
+      ]
     },
     {
       "no": 5,
-      "title": "",
-      "parts": []
+      "title": "ผู้มีส่วนเกี่ยวข้องในการกระทำผิด",
+      "author": "ผู้ช่วยศาสตราจารย์วิภุส แสนเจริญ",
+      "parts": [
+        {"id": "5.1", "title": "ตัวการ", "file": "05-1.html"},
+        {"id": "5.2", "title": "ผู้ใช้", "file": "05-2.html"},
+        {"id": "5.3", "title": "ผู้สนับสนุน", "file": "05-3.html"}
+      ]
     },
     {
       "no": 6,
@@ -159,6 +170,7 @@ function renderSidebar() {
       <div class="sub">สรุปรายตอน · แนวคิดหลัก · รายละเอียด · MCQ</div></a>
     <a class="side-mock${document.body.dataset.page === "mock" ? " current" : ""}" href="mock.html">📝 ข้อสอบเสมือนจริง</a>
     ${COURSE.method ? `<a class="side-mock${document.body.dataset.page === "method" ? " current" : ""}" href="method.html">🧭 แผนภูมิวิธีคิดวินิจฉัย</a>` : ""}
+    ${COURSE.law ? `<a class="side-mock${document.body.dataset.page === "law" ? " current" : ""}" href="law.html">📜 ตัวบทที่สำคัญ</a>` : ""}
     <nav class="side-units">`;
   for (const u of COURSE.units) {
     const has = u.parts.some(p => p.file);
@@ -203,6 +215,32 @@ function renderSidebar() {
     const btn = document.querySelector(".menu-btn");
     if (btn) btn.addEventListener("click", () => document.body.classList.toggle("nav-open"));
     side.addEventListener("click", e => { if (e.target.closest("a")) document.body.classList.remove("nav-open"); });
+    // กลุ่มฎีกา (แถบพับ) ≥ 2 เรื่อง: ปุ่มเปิด/ปิดทั้งหมด
+    document.querySelectorAll(".cases").forEach(g => {
+      const cs = g.querySelectorAll(":scope > details.case");
+      if (cs.length < 2 || g.previousElementSibling?.classList.contains("cs-all")) return;
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "cs-all"; b.textContent = "เปิดทุกเรื่อง (" + cs.length + ")";
+      b.addEventListener("click", () => {
+        const open = ![...cs].every(d => d.open);
+        cs.forEach(d => d.open = open);
+        b.textContent = (open ? "ปิดทุกเรื่อง (" : "เปิดทุกเรื่อง (") + cs.length + ")";
+      });
+      g.before(b);
+    });
+    // ปุ่มสารบัญ: แสดงเมื่อเลื่อนขึ้น ซ่อนเมื่อเลื่อนลง (และแสดงเสมอเมื่ออยู่บนสุด/เปิดสารบัญอยู่)
+    let lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY, d = y - lastY, b = document.body;
+        if (y < 80 || b.classList.contains("nav-open")) b.classList.remove("menu-hide");
+        else if (d > 6) b.classList.add("menu-hide");
+        else if (d < -6) b.classList.remove("menu-hide");
+        if (Math.abs(d) > 6 || y < 80) lastY = y;
+        ticking = false;
+      });
+    }, { passive: true });
   }
 
   // highlight current section in TOC while scrolling
@@ -601,4 +639,71 @@ document.addEventListener("DOMContentLoaded", () => {
       else render();
     });
   });
+})();
+
+/* ===== ตัวบท: แตะเลขมาตรา (ม.59 / มาตรา 59) → กล่องตัวบทเต็ม · ข้อมูลจาก assets/law.js (COURSE.law) ===== */
+(function () {
+  if (typeof COURSE === "undefined" || !COURSE.law) return;
+  var ORD = ["หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด"];
+  var OTHER = /(ปวิอ|ป\.วิ\.อ|ปวิพ|ป\.วิ\.พ|ปพพ|ป\.พ\.พ|พ\.ร\.บ|พระราชบัญญัติ|รัฐธรรมนูญ|ลักษณะอาญา)\.?[^ม]{0,14}$/;
+  var RE = /(ม\.|มาตรา\s?)(\d+(?:\/\d+)?)/g;
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function link(root) {
+    var LAW = window.LAW, w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = w.nextNode())) {
+      var p = n.parentElement;
+      if (!p || p.closest("a,script,style,summary.cs-h,.lw-b,ol.choices,textarea,input,button,.side,#sidebar,h1,.dk-path")) continue;
+      if (/ม\.|มาตรา/.test(n.nodeValue)) nodes.push(n);
+    }
+    nodes.forEach(function (t) {
+      var s = t.nodeValue, out = [], last = 0, m, hit = false; RE.lastIndex = 0;
+      while ((m = RE.exec(s))) {
+        var no = m[2], before = s.slice(Math.max(0, m.index - 22), m.index);
+        if (!LAW[no] || OTHER.test(before)) continue;
+        out.push(document.createTextNode(s.slice(last, m.index)));
+        var a = document.createElement("a"); a.className = "lw-ref"; a.href = "law.html#m" + no; a.dataset.m = no; a.textContent = m[0];
+        out.push(a); last = m.index + m[0].length; hit = true;
+      }
+      if (!hit) return;
+      out.push(document.createTextNode(s.slice(last)));
+      var f = document.createDocumentFragment(); out.forEach(function (x) { f.appendChild(x); });
+      t.parentNode.replaceChild(f, t);
+    });
+  }
+  var pop;
+  function show(a) {
+    var d = window.LAW[a.dataset.m]; if (!d) return;
+    if (!pop) {
+      pop = document.createElement("div"); pop.className = "lw-pop"; document.body.appendChild(pop);
+      document.addEventListener("click", function (e) { if (pop.style.display === "block" && !pop.contains(e.target) && !e.target.closest(".lw-ref")) pop.style.display = "none"; });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") pop.style.display = "none"; });
+    }
+    var n = d.p.length;
+    pop.innerHTML = '<div class="lw-pop-h"><b>มาตรา ' + a.dataset.m + '</b> ' + esc(d.t) + '<button type="button" class="lw-close" aria-label="ปิด">✕</button></div><div class="lw-pop-b">' +
+      d.p.map(function (p, k) {
+        return '<div class="lw-p">' + (n > 1 || p.l ? '<div class="lw-ph">' + (n > 1 ? '<span class="lw-w">วรรค' + ORD[k] + '</span>' : "") + (p.l ? '<span class="lw-tag">' + esc(p.l) + "</span>" : "") + "</div>" : "") +
+          (p.x ? '<p class="lw-x">' + esc(p.x) + "</p>" : "") + (p.i.length ? '<ul class="lw-items">' + p.i.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>" : "") +
+          (p.z ? '<p class="lw-x">' + esc(p.z) + "</p>" : "") + "</div>";
+      }).join("") + '</div><a class="lw-pop-more" href="law.html#m' + a.dataset.m + '">เปิดในหน้าตัวบทที่สำคัญ ›</a>';
+    pop.querySelector(".lw-close").onclick = function () { pop.style.display = "none"; };
+    pop.style.display = "block";
+    if (window.matchMedia("(max-width:640px)").matches) { pop.style.left = pop.style.top = ""; pop.classList.add("sheet"); return; }
+    pop.classList.remove("sheet");
+    var r = a.getBoundingClientRect(), W = Math.min(520, window.innerWidth - 24);
+    pop.style.width = W + "px";
+    var left = Math.min(Math.max(12, r.left), window.innerWidth - W - 12), top = r.bottom + 6;
+    var h = pop.offsetHeight; if (top + h > window.innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    pop.style.left = left + "px"; pop.style.top = Math.max(8, Math.min(top, window.innerHeight - h - 8)) + "px";
+  }
+  function init() {
+    if (document.body.dataset.page === "law") return;
+    var main = document.querySelector("main") || document.body;
+    link(main);
+    main.addEventListener("click", function (e) {
+      var a = e.target.closest(".lw-ref"); if (!a) return;
+      e.preventDefault(); e.stopPropagation(); show(a);
+    });
+  }
+  function go() { if (window.LAW) init(); else { var sc = document.createElement("script"); sc.src = "assets/law.js"; sc.onload = init; document.head.appendChild(sc); } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
